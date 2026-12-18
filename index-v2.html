@@ -1,0 +1,2202 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jejak Islam – Harmoni Budaya Nusantara</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: #2a1d12;
+      color: #f3e9d2;
+      overflow: hidden;
+    }
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 10, .92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9;
+      padding: 16px;
+    }
+    .box {
+      background: #f3e9d2;
+      color: #3b2714;
+      max-width: 580px;
+      width: 100%;
+      max-height: 88vh;
+      overflow: auto;
+      border: 3px solid #c9a24b;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .6);
+    }
+    .box h2 { margin: 0 0 4px; color: #1f4d2b; }
+    .box small { color: #7a5a30; }
+    .box img, .box video {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin: 8px 0;
+      display: block;
+      border: 2px solid #c9a24b;
+      background: #2a1d12;
+    }
+    .cap { font-size: 12px; font-style: italic; color: #7a5a30; }
+    .src {
+      font-size: 12px;
+      border-top: 1px solid #c9a24b;
+      margin-top: 10px;
+      padding-top: 6px;
+    }
+    button {
+      background: #1f4d2b;
+      color: #f3e9d2;
+      border: 1px solid #c9a24b;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      cursor: pointer;
+      margin: 3px;
+      transition: background .2s;
+    }
+    button:hover { background: #2c6a3b; }
+    .hide { display: none !important; }
+    button:disabled { opacity: .4; cursor: default; }
+    ul { padding-left: 20px; }
+    li { margin: 4px 0; }
+    #hud {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 6px;
+      background: rgba(30, 20, 10, .82);
+      border-top: 1px solid rgba(201, 162, 75, .4);
+      z-index: 5;
+    }
+    #room {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 20, 10, .82);
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid #c9a24b;
+      z-index: 5;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+    }
+    #pad {
+      position: fixed;
+      right: 10px;
+      bottom: 60px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      gap: 4px;
+    }
+    #pad button { height: 48px; padding: 0; opacity: .85; }
+    textarea, input {
+      width: 100%;
+      font: inherit;
+      padding: 8px;
+      margin: 4px 0;
+      border: 1px solid #c9a24b;
+      border-radius: 6px;
+    }
+    .tl button { background: #8a5a2b; }
+    .cert {
+      border: 6px double #c9a24b;
+      padding: 20px;
+      text-align: center;
+      background: #fffdf7;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .cert, .cert * { visibility: visible; }
+      .cert { position: fixed; inset: 0; background: #fff; }
+    }
+      #mstat{position:fixed;top:8px;left:8px;z-index:6;font-size:12px;padding:6px 10px;border-radius:14px;border:1px solid #c9a24b;display:none;cursor:pointer;max-width:70vw;color:#f3e9d2}
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="room">Gerbang Museum</div>
+  <div id="mstat" onclick="retryMedia()"></div>
+  <div id="hud">
+    <button type="button" onclick="openMap()">🗺 Peta</button>
+    <button type="button" onclick="openTL()">⏳ Timeline</button>
+    <button type="button" onclick="tour(0)">🎧 Tur Terpandu</button>
+    <span id="tb" class="hide">
+      <button type="button" onclick="tour(-1)">◀</button>
+      <button type="button" onclick="tour(1)">▶</button>
+      <button type="button" onclick="endTour()">✕</button>
+    </span>
+    <button type="button" onclick="goRoom(1)">🏠 Lobby</button>
+    <button type="button" id="mu" onclick="toggleMute()">🔊</button>
+  </div>
+  <div id="pad">
+    <span></span><button type="button" data-p="f">▲</button><span></span>
+    <button type="button" data-p="tl">⟲</button><button type="button" data-p="b">▼</button><button type="button" data-p="tr">⟳</button>
+  </div>
+
+  <div class="ov" id="start" style="background:rgba(30,20,10,.45)">
+    <div class="box" style="text-align:center">
+      <h2 style="font-size:28px">JEJAK ISLAM</h2>
+      <b>Harmoni Budaya Nusantara</b><br>
+      <small>Balai Pameran Islam Sultan Haji Hassanal Bolkiah – PEI</small>
+      <p style="text-align:left;font-size:14px">
+        <b>Navigasi:</b> W/A/S/D untuk berjalan, ←/→ untuk menoleh. Seret layar untuk melihat sekeliling. Di HP gunakan tombol sentuh di kanan bawah. Klik bingkai di dinding atau artefak 3D untuk membuka koleksi. Audio latar gamelan & narasi dapat diatur lewat tombol 🔊.
+      </p>
+      <button type="button" onclick="begin(false)">Mulai Eksplorasi Bebas</button>
+      <button type="button" onclick="begin(true)">Mulai Tur Terpandu</button>
+    </div>
+  </div>
+
+  <div class="ov hide" id="ov">
+    <div class="box" id="bx"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    /* ===== WIKIMEDIA COMMONS LIVE SEARCH & DIRECT FILE RESOLVER ===== */
+    // Pemetaan berkas terverifikasi di Wikimedia Commons agar setiap koleksi & slide akurat 100%
+    const WIKI_EXACT_FILE = {
+      // Zona 1 & 2: Gerbang & Lobby
+      logo: 'File:Masjid_Raya_Baiturrahman_Banda_Aceh.jpg',
+      peta: 'File:1659_Jansson_Map_of_the_East_Indies_-_Geographicus_-_IndiaeOrientalis-jansson-1659.jpg',
+
+      // Zona 3: Awal Masuknya Islam
+      jalur: 'File:Silk_route.jpg',
+      jalur_1: 'File:Samudra_Raksa_Borobudur_Ship.jpg',
+      jalur_3: 'File:COLLECTIE_TROPENMUSEUM_Koranles_op_een_pesantren_TMnr_10002153.jpg',
+      jalur_4: 'File:Wayang_Kulit_Performance.jpg',
+      teori: 'File:1659_Jansson_Map_of_the_East_Indies_-_Geographicus_-_IndiaeOrientalis-jansson-1659.jpg',
+      pasai: 'File:Makam_Sultan_Malik_As-Shalih_(Malikussaleh).jpg',
+      leran: 'File:Tomb_of_Fatimah_bt_Maimun.jpeg',
+      jung: 'File:Samudra_Raksa_Borobudur_Ship.jpg',
+
+      // Zona 4: Kerajaan Islam
+      k_pasai: 'File:Makam_Sultan_Malik_As-Shalih_(Malikussaleh).jpg',
+      k_pasai_1: 'File:Makam_Sultan_Malik_As-Shalih_(Malikussaleh).jpg',
+      k_aceh: 'File:Masjid_Raya_Baiturrahman_Banda_Aceh.jpg',
+      k_aceh_1: 'File:Masjid_Raya_Baiturrahman_Banda_Aceh.jpg',
+      k_demak: 'File:Masjid_Agung_Demak_Kab.Demak_Jateng_Indonesia_4.jpg',
+      k_demak_1: 'File:Masjid_Agung_Demak_Kab.Demak_Jateng_Indonesia_4.jpg',
+      k_demak_2: 'File:Menara_Masjid_Agung_Demak.jpg',
+      k_mataram: 'File:Kraton_Yogyakarta_Pagelaran.jpg',
+      k_mataram_1: 'File:Kraton_Yogyakarta_Pagelaran.jpg',
+      k_mataram_2: 'File:Gamelan_Sekaten_Kanjeng_Kiai_Guntur_Madu_dalam_Acara_Sekaten_di_Yogyakarta.jpg',
+      k_ternate: 'File:Masjid_Sultan_Ternate.jpg',
+      k_ternate_1: 'File:Iskandar_Muhammad_Jabir_Syah_of_Ternate.jpg',
+      k_ternate_2: 'File:Masjid_Sultan_Ternate.jpg',
+      k_tidore: 'File:Nuku_Muhammad_Amiruddin.jpg',
+      k_tidore_1: 'File:Nuku_Muhammad_Amiruddin.jpg',
+      k_tidore_2: 'File:Makam_Sultan_Nuku_23.jpg',
+      k_gowa: 'File:Sultan_Hasanuddin.jpg',
+      k_gowa_1: 'File:Sultan_Hasanuddin.jpg',
+      k_banjar: 'File:Masjid_Sultan_Suriansyah.jpg',
+      k_banjar_1: 'File:Masjid_Sultan_Suriansyah.jpg',
+      k_banjar_2: 'File:Interior_Masjid_Sultan_Suriansyah.jpg',
+
+      // Zona 5: Walisongo (Potret/Kaligrafi & Situs Peninggalan Asli)
+      w1: 'File:Sunan_Gresik_Calligraphy_SVG.svg',
+      w1_1: 'File:COLLECTIE_TROPENMUSEUM_Het_graf_van_Maulana_Malik_Ibrahim_(gestorven_in_1419)_TMnr_10033233.jpg',
+      w2_1: 'File:Ampel_Mosque_in_2008.jpg',
+      w3: 'File:Sunan_Bonang.jpg',
+      w4_1: 'File:Makam_Sunan_Drajat_Lamongan.jpg',
+      w5_1: 'File:Giri_Kedaton.jpg',
+      w6_1: 'File:Masjid_Agung_Demak_Kab.Demak_Jateng_Indonesia_4.jpg',
+      w7: 'File:Sunan_Kudus_Calligraphy.svg',
+      w7_1: 'File:MENARA_KUDUS.jpg',
+      w9_1: 'File:Cirebon_Keraton_Kasepuhan.jpg',
+
+      // Zona 6: Akulturasi
+      kudus: 'File:MENARA_KUDUS.jpg',
+      kudus_1: 'File:Masjid_Menara_Kudus-Bukti_Peninggalan_Penyebaran_Islam_di_Nusantara.jpg',
+      kudus_2: 'File:Masjid_Menara_Kudus_Tampak_Depan.jpg',
+      kudus_3: 'File:Menara_Kudus_Simbol_Toleransi_Antar_Umat_Agama.jpg',
+      tajug: 'File:Masjid_Agung_Demak_Kab.Demak_Jateng_Indonesia_4.jpg',
+      tajug_1: 'File:Masjid_Agung_Demak_Kab.Demak_Jateng_Indonesia_4.jpg',
+      tajug_2: 'File:Masjid_Sultan_Suriansyah.jpg',
+      kaligrafi: 'File:Basmalah_calligraphy.svg',
+      kaligrafi_1: 'File:Basmalah_calligraphy.svg',
+
+      // Zona 7: Keberagaman Tradisi
+      sekaten: 'File:Gamelan_Sekaten_Kanjeng_Kiai_Guntur_Madu_dalam_Acara_Sekaten_di_Yogyakarta.jpg',
+      sekaten_1: 'File:Gamelan_Sekaten_Kanjeng_Kiai_Guntur_Madu_dalam_Acara_Sekaten_di_Yogyakarta.jpg',
+      sekaten_2: 'File:Sekaten_Yogyakarta_2011_2.JPG',
+      tabuik: 'File:Hoyak_tabuik_piaman_2018.jpg',
+      tabuik_1: 'File:Pembuatan_Tabuik_di_Pariaman.jpg',
+      tabuik_2: 'File:Hoyak_tabuik_piaman_2018.jpg',
+      dugderan: 'File:Warak_ngendog,_in_the_collection_of_the_Great_Mosque_of_Central_Java,_2014-06-19.jpg',
+      kenduri: 'File:Masjid_Raya_Baiturrahman_Banda_Aceh.jpg',
+
+      // Zona 8: Tokoh Islam
+      dahlan: 'File:Ahmad_Dahlan.jpg',
+      dahlan_1: 'File:K.H._Ahmad_Dahlan_(1868-1923),_p38.jpg',
+      hasyim: 'File:Hasyim_Asyari.jpg',
+      hasyim_1: 'File:Hasyim_Asy%27ari.jpg',
+      pesantren: 'File:COLLECTIE_TROPENMUSEUM_Koranles_op_een_pesantren_TMnr_10002153.jpg',
+      pesantren_1: 'File:COLLECTIE_TROPENMUSEUM_Koranles_op_een_pesantren_TMnr_10002153.jpg',
+
+      // Zona 9 & 10: Multikulturalisme & Nilai Islam
+      multi: 'File:National_emblem_of_Indonesia_Garuda_Pancasila.svg',
+      multi_1: 'File:National_emblem_of_Indonesia_Garuda_Pancasila.svg',
+      v3: 'File:National_emblem_of_Indonesia_Garuda_Pancasila.svg',
+      adil: 'File:National_emblem_of_Indonesia_Garuda_Pancasila.svg',
+      rahmat: 'File:Basmalah_calligraphy.svg',
+      refleksi: 'File:MENARA_KUDUS.jpg',
+      sert: 'File:National_emblem_of_Indonesia_Garuda_Pancasila.svg'
+    };
+
+    const WIKI_SEARCH = {
+      logo: 'Masjid Raya Baiturrahman',
+      peta: 'Map of the East Indies',
+      jalur: 'Silk route',
+      teori: 'Map of the East Indies',
+      pasai: 'Makam Sultan Malik',
+      leran: 'Fatimah binti Maimun',
+      jung: 'Borobudur ship',
+      k_pasai: 'Makam Sultan Malik',
+      k_aceh: 'Masjid Raya Baiturrahman',
+      k_demak: 'Masjid Agung Demak',
+      k_mataram: 'Kraton Yogyakarta',
+      k_ternate: 'Masjid Sultan Ternate',
+      k_tidore: 'Nuku Muhammad Amiruddin',
+      k_gowa: 'Sultan Hasanuddin',
+      k_banjar: 'Masjid Sultan Suriansyah',
+      w1: 'Maulana Malik Ibrahim',
+      w2: 'Sunan Ampel',
+      w3: 'Sunan Bonang',
+      w4: 'Sunan Drajat',
+      w5: 'Sunan Giri',
+      w6: 'Sunan Kalijaga',
+      w7: 'Sunan Kudus',
+      w8: 'Sunan Muria',
+      w9: 'Sunan Gunung Jati',
+      w1_1: 'Makam Maulana Malik Ibrahim',
+      w2_1: 'Ampel Mosque',
+      w3_1: 'Makam Sunan Bonang',
+      w4_1: 'Makam Sunan Drajat',
+      w5_1: 'Makam Sunan Giri',
+      w6_1: 'Masjid Agung Demak',
+      w7_1: 'Menara Kudus',
+      w8_1: 'Makam Sunan Muria',
+      w9_1: 'Keraton Kasepuhan',
+      wayang: 'Wayang kulit',
+      kudus: 'Menara Kudus',
+      tajug: 'Masjid Agung Demak',
+      batik: 'Batik Indonesia',
+      kaligrafi: 'Basmalah',
+      sekaten: 'Gamelan Sekaten',
+      tabuik: 'Tabuik',
+      dugderan: 'Warak ngendog',
+      kenduri: 'Masjid Raya Baiturrahman',
+      topat: 'Pura Lingsar',
+      dahlan: 'Ahmad Dahlan',
+      hasyim: 'Hasyim Asyari',
+      nawawi: 'Nawawi al-Bantani',
+      hamka: 'Hamka',
+      pesantren: 'pesantren',
+      multi: 'Garuda Pancasila',
+      hujurat: 'Quran manuscript',
+      v1: 'Istiqlal Mosque',
+      v2: 'Wayang kulit',
+      v3: 'Garuda Pancasila',
+      v4: 'Batik Indonesia',
+      v5: 'Gotong royong',
+      tantangan: 'Istiqlal Mosque',
+      tasamuh: 'Istiqlal Mosque',
+      taaruf: 'Quran manuscript',
+      ukhuwah: 'Masjid Raya Baiturrahman',
+      adil: 'Garuda Pancasila',
+      rahmat: 'Basmalah',
+      refleksi: 'Menara Kudus',
+      buku: 'Quran manuscript',
+      sert: 'Garuda Pancasila',
+      jalur_1: 'Borobudur ship',
+      jalur_2: 'Javanese wedding',
+      jalur_3: 'pesantren',
+      jalur_4: 'Wayang kulit',
+      teori_1: 'Gujarat map',
+      teori_2: 'Masjid al-Haram',
+      teori_3: 'Tabuik',
+      k_pasai_1: 'Makam Sultan Malik',
+      k_pasai_2: 'Samudra Pasai',
+      k_aceh_1: 'Masjid Raya Baiturrahman',
+      k_aceh_2: 'Gunongan',
+      k_demak_1: 'Masjid Agung Demak',
+      k_demak_2: 'Menara Masjid Agung Demak',
+      k_mataram_1: 'Kraton Yogyakarta',
+      k_mataram_2: 'Gamelan Sekaten',
+      k_ternate_1: 'Iskandar Muhammad Jabir Syah',
+      k_ternate_2: 'Masjid Sultan Ternate',
+      k_tidore_1: 'Nuku Muhammad Amiruddin',
+      k_tidore_2: 'Makam Sultan Nuku',
+      k_gowa_1: 'Sultan Hasanuddin',
+      k_gowa_2: 'Fort Rotterdam',
+      k_banjar_1: 'Masjid Sultan Suriansyah',
+      k_banjar_2: 'Interior Masjid Sultan Suriansyah',
+      kudus_1: 'Menara Kudus',
+      kudus_2: 'Masjid Menara Kudus',
+      kudus_3: 'Menara Kudus',
+      tajug_1: 'Masjid Agung Demak',
+      tajug_2: 'Masjid Sultan Suriansyah',
+      batik_1: 'Batik Indonesia',
+      batik_2: 'Batik Java',
+      kaligrafi_1: 'Basmalah',
+      kaligrafi_2: 'Islamic calligraphy',
+      sekaten_1: 'Gamelan Sekaten',
+      sekaten_2: 'Sekaten Yogyakarta',
+      tabuik_1: 'Pembuatan Tabuik',
+      tabuik_2: 'Hoyak tabuik',
+      dahlan_1: 'Ahmad Dahlan',
+      dahlan_2: 'Muhammadiyah',
+      hasyim_1: 'Hasyim Asyari',
+      hasyim_2: 'Tebuireng',
+      nawawi_1: 'Masjid al-Haram',
+      nawawi_2: 'Masjid Agung Banten',
+      hamka_1: 'Hamka',
+      hamka_2: 'Masjid Agung Al-Azhar',
+      pesantren_1: 'pesantren',
+      pesantren_2: 'Madrasah',
+      pesantren_3: 'Nahdlatul Ulama',
+      multi_1: 'Garuda Pancasila',
+      multi_2: 'Quran manuscript',
+      multi_3: 'Gotong royong'
+    };
+
+    const WIKI_VIDEO_SEARCH = {
+      wayang: 'Wayang kulit',
+      sekaten: 'Gamelan',
+      batik: 'Batik'
+    };
+
+    const RESOLVED_IMG = {};
+    const RESOLVED_VID = {};
+    const FRAME_UPDATERS = {};
+    const FRAME_VIDEO_UPDATERS = {};
+    const QUERY_CACHE = {};
+
+    // Daftar kata kunci file tidak relevan yang wajib ditolak jika muncul di hasil pencarian
+    const BAD_TITLE_RE = /(toilet|bathroom|wc|kamar mandi|sewer|latrine|urinal|selfie|road sign|jalan raya|icon|logo_of|diagram_of_a|blank)/i;
+
+    const WALI = {
+      w1: { id: ['Sunan Gresik', 'Maulana Malik Ibrahim'], en: ['Malik Ibrahim', 'Maulana Malik Ibrahim'], q: 'Maulana Malik Ibrahim' },
+      w2: { id: ['Sunan Ampel'], en: ['Sunan Ampel'], q: 'Sunan Ampel' },
+      w3: { id: ['Sunan Bonang'], en: ['Sunan Bonang'], q: 'Sunan Bonang' },
+      w4: { id: ['Sunan Drajat'], en: ['Sunan Drajat'], q: 'Sunan Drajat' },
+      w5: { id: ['Sunan Giri'], en: ['Sunan Giri'], q: 'Sunan Giri' },
+      w6: { id: ['Sunan Kalijaga'], en: ['Sunan Kalijaga'], q: 'Sunan Kalijaga' },
+      w7: { id: ['Sunan Kudus'], en: ['Sunan Kudus'], q: 'Sunan Kudus' },
+      w8: { id: ['Sunan Muria'], en: ['Sunan Muria'], q: 'Sunan Muria' },
+      w9: { id: ['Sunan Gunung Jati'], en: ['Sunan Gunungjati', 'Sunan Gunung Jati'], q: 'Sunan Gunung Jati' }
+    };
+    // Tolak gambar makam, masjid, peta, kaligrafi, dll. Potret harus berupa ilustrasi/lukisan tokoh.
+    const BAD_REL = /(makam|tomb|grave|graf\b|masjid|mosque|kompleks|complex|gapura|gate|menara|tower|keraton|kraton|peta|map|calligraph|kaligrafi|signature|logo|flag|bendera|pesantren|museum|nisan|candi|\.svg)/i;
+
+    async function wikiLead(lang, title) {
+      const u = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=640&titles=${encodeURIComponent(title)}`;
+      try {
+        const d = await (await fetch(u)).json();
+        const p = Object.values((d.query && d.query.pages) || {})[0];
+        if (p && p.thumbnail && p.pageimage && !BAD_REL.test(p.pageimage)) return p.thumbnail.source;
+      } catch (e) {}
+      return null;
+    }
+
+    async function waliPortrait(key) {
+      const w = WALI[key];
+      if (!w) return null;
+      for (const lang of ['id', 'en', 'jv', 'ms', 'su']) {
+        for (const t of (lang === 'en' ? w.en : w.id)) {
+          const u = await wikiLead(lang, t);
+          if (u) return u;
+        }
+      }
+      const token = new RegExp(w.q.split(' ').slice(-1)[0], 'i');
+      const api = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent('"' + w.q + '" illustration OR ilustrasi OR lukisan OR painting OR portrait')}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*`;
+      try {
+        const d = await (await fetch(api)).json();
+        const pages = Object.values((d.query && d.query.pages) || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          if (!p.title || !token.test(p.title) || BAD_REL.test(p.title) || BAD_TITLE_RE.test(p.title)) continue;
+          if (p.imageinfo && p.imageinfo[0]) return p.imageinfo[0].thumburl || p.imageinfo[0].url;
+        }
+      } catch (e) {}
+      return null; // tidak ketemu: tampil kartu nama (bukan gambar yang salah)
+    }
+
+    async function searchWikiImage(query, key) {
+      if (key && WALI[key]) return null;
+      if (key && WIKI_EXACT_FILE[key] && !EXACT_BATCHED) {
+        const exactTitle = WIKI_EXACT_FILE[key];
+        const exactApi = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(exactTitle)}&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*`;
+        try {
+          const res = await fetch(exactApi);
+          const data = await res.json();
+          const pages = (data && data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+          for (const p of pages) {
+            if (!p.missing && p.imageinfo && p.imageinfo[0]) {
+              const url = p.imageinfo[0].thumburl || p.imageinfo[0].url;
+              if (url) return url;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (QUERY_CACHE[query]) return QUERY_CACHE[query];
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+intitle:${encodeURIComponent('"' + query + '"')}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*`;
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        const pages = (data && data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          if (p.title && BAD_TITLE_RE.test(p.title)) continue;
+          if (p.imageinfo && p.imageinfo[0]) {
+            const url = p.imageinfo[0].thumburl || p.imageinfo[0].url;
+            if (url && !url.toLowerCase().endsWith('.tif') && !url.toLowerCase().endsWith('.tiff')) {
+              QUERY_CACHE[query] = url;
+              return url;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Wiki image search error:', query, e);
+      }
+      return null;
+    }
+
+    async function searchWikiVideo(query) {
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:video+intitle:${encodeURIComponent('"' + query + '"')}&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&format=json&origin=*`;
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        const pages = (data && data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+        for (const p of pages) {
+          if (p.imageinfo && p.imageinfo[0] && p.imageinfo[0].url) {
+            return p.imageinfo[0].url;
+          }
+        }
+      } catch (e) {
+        console.warn('Wiki video search error:', query, e);
+      }
+      return null;
+    }
+
+    const CACHE_KEY = 'jejak_img_cache_v3';
+    let EXACT_BATCHED = false, MEDIA_BUSY = false, LAST_ERR = '', DIRECT_MODE = false;
+    const LOCAL_IMG = {};
+    const normT = t => { let x = t; try { x = decodeURIComponent(t); } catch (e) {} return x.replace(/_/g, ' '); };
+
+    function setStatus(txt, bad) {
+      const el = document.getElementById('mstat');
+      if (!el) return;
+      el.textContent = txt;
+      el.style.display = txt ? 'block' : 'none';
+      el.style.background = bad ? 'rgba(130,35,35,.92)' : 'rgba(30,20,10,.88)';
+    }
+
+    async function fetchJSON(u, tries = 3) {
+      for (let i = 0; i < tries; i++) {
+        try {
+          const res = await fetch(u);
+          if (res.ok) return await res.json();
+          LAST_ERR = 'HTTP ' + res.status;
+        } catch (e) { LAST_ERR = (e && e.message) ? e.message : String(e); }
+        await new Promise(rs => setTimeout(rs, 700 * (i + 1)));
+      }
+      return null;
+    }
+
+    function applyResolved(k, url) {
+      if (!url) return;
+      RESOLVED_IMG[k] = url;
+      if (FRAME_UPDATERS[k]) FRAME_UPDATERS[k](url);
+      const activeImg = document.getElementById('modal-doc-img');
+      if (activeImg && activeImg.dataset.key === k) activeImg.src = url;
+    }
+
+    function titleMap(d) {
+      const q = d && d.query, hop = {}, byTitle = {};
+      if (!q) return { hop, byTitle };
+      (q.normalized || []).forEach(n => hop[n.from] = n.to);
+      (q.redirects || []).forEach(n => hop[n.from] = n.to);
+      Object.values(q.pages || {}).forEach(p => { if (p.title) byTitle[p.title] = p; });
+      return { hop, byTitle };
+    }
+    const pageFor = (m, t) => { const n1 = m.hop[t] || t, n2 = m.hop[n1] || n1; return m.byTitle[n2] || m.byTitle[n1]; };
+
+    async function resolveAllWikimediaMedia() {
+      if (MEDIA_BUSY) return;
+      MEDIA_BUSY = true;
+      setStatus('Memuat foto museum…');
+      try {
+        // 0. Cache dari kunjungan sebelumnya (hemat permintaan ke Wikimedia)
+        try {
+          const c = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+          Object.entries(c).forEach(([k, u]) => { if (!RESOLVED_IMG[k]) applyResolved(k, u); });
+        } catch (e) {}
+
+        // 1. Semua berkas pasti (exact) sekaligus: 40 judul per permintaan
+        const ex = Object.entries(WIKI_EXACT_FILE).filter(([k]) => !WALI[k] && !RESOLVED_IMG[k]);
+        const titles = [...new Set(ex.map(([, t]) => normT(t)))];
+        for (let i = 0; i < titles.length; i += 40) {
+          const chunk = titles.slice(i, i + 40);
+          const d = await fetchJSON(`https://commons.wikimedia.org/w/api.php?action=query&redirects=1&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*&titles=${chunk.map(encodeURIComponent).join('%7C')}`);
+          if (!d) continue;
+          const m = titleMap(d);
+          ex.forEach(([k, t]) => {
+            const r0 = normT(t);
+            if (!chunk.includes(r0)) return;
+            const p = pageFor(m, r0), ii = p && !p.missing && p.imageinfo && p.imageinfo[0], u = ii && (ii.thumburl || ii.url);
+            if (u && !/\.tiff?$/i.test(u)) applyResolved(k, u);
+          });
+        }
+        // Jika API sama sekali tidak bisa diakses, coba muat gambar langsung lewat Special:FilePath (tanpa API)
+        if (!Object.keys(RESOLVED_IMG).length && ex.length) {
+          DIRECT_MODE = true;
+          ex.forEach(([k, t]) => {
+            RESOLVED_IMG[k] = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(normT(t).replace(/^File:/i, '')) + '?width=640';
+            if (FRAME_UPDATERS[k]) FRAME_UPDATERS[k](RESOLVED_IMG[k]);
+          });
+        }
+        EXACT_BATCHED = true;
+
+        // 2. Ilustrasi Walisongo: gambar utama artikel Wikipedia, 9 judul per permintaan per bahasa
+        for (const lang of ['id', 'en', 'jv', 'ms', 'su']) {
+          const pend = Object.keys(WALI).filter(k => !RESOLVED_IMG[k]);
+          if (!pend.length) break;
+          const want = {};
+          pend.forEach(k => (lang === 'en' ? WALI[k].en : WALI[k].id).forEach(t => { want[t] = k; }));
+          const ts = Object.keys(want);
+          const d = await fetchJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=640&titles=${ts.map(encodeURIComponent).join('%7C')}`);
+          if (!d) continue;
+          const m = titleMap(d);
+          ts.forEach(t => {
+            const k = want[t];
+            if (RESOLVED_IMG[k]) return;
+            const p = pageFor(m, t);
+            if (p && p.thumbnail && p.pageimage && !BAD_REL.test(p.pageimage)) applyResolved(k, p.thumbnail.source);
+          });
+        }
+        for (const k of Object.keys(WALI)) {
+          if (!RESOLVED_IMG[k]) { const u = await waliPortrait(k); if (u) applyResolved(k, u); }
+        }
+        try { if (!DIRECT_MODE) localStorage.setItem(CACHE_KEY, JSON.stringify(RESOLVED_IMG)); } catch (e) {}
+
+        // 3. Sisanya lewat pencarian (3 sekaligus + jeda agar tidak diblokir)
+        const rest = Object.entries(WIKI_SEARCH).filter(([k]) => !RESOLVED_IMG[k] && !WALI[k]);
+        let done = 0;
+        for (let i = 0; i < rest.length; i += 3) {
+          await Promise.all(rest.slice(i, i + 3).map(async ([k, q]) => {
+            const u = await searchWikiImage(q, k).catch(() => null);
+            if (u) applyResolved(k, u);
+            done++;
+          }));
+          setStatus(`Memuat foto museum… ${Math.min(done, rest.length)}/${rest.length}`);
+          await new Promise(rs => setTimeout(rs, 150));
+        }
+        try { if (!DIRECT_MODE) localStorage.setItem(CACHE_KEY, JSON.stringify(RESOLVED_IMG)); } catch (e) {}
+
+        // 4. Cadangan lokal: assets/img/<kode>.jpg
+        Object.keys(FRAME_UPDATERS).filter(k => !RESOLVED_IMG[k]).forEach(k => {
+          const im = new Image();
+          im.onload = () => { LOCAL_IMG[k] = im.src; FRAME_UPDATERS[k](im.src); };
+          im.src = `assets/img/${k}.jpg`;
+        });
+
+        const n = Object.keys(RESOLVED_IMG).length;
+        if (n === 0) setStatus('⚠ Foto tidak bisa dimuat dari Wikimedia. Penyebab: ' + (LAST_ERR || 'tidak diketahui') + '. Ketuk untuk coba lagi.', true);
+        else if (DIRECT_MODE) setStatus('⚠ API Wikimedia tidak bisa diakses (' + (LAST_ERR || 'tidak diketahui') + '). Foto dimuat langsung, sebagian mungkin kosong. Ketuk untuk coba lagi.', true);
+        else { setStatus(`✓ ${n} foto dimuat`); setTimeout(() => setStatus(''), 4000); }
+
+        // 5. Video dokumentasi
+        for (const [k, q] of Object.entries(WIKI_VIDEO_SEARCH)) {
+          const vurl = await searchWikiVideo(q);
+          if (vurl) {
+            RESOLVED_VID[k] = vurl;
+            if (FRAME_VIDEO_UPDATERS[k]) FRAME_VIDEO_UPDATERS[k](vurl);
+            const activeVid = document.getElementById('modal-doc-vid');
+            if (activeVid && activeVid.dataset.key === k) { activeVid.src = vurl; activeVid.style.display = 'block'; }
+          }
+        }
+      } catch (e) {
+        console.error('resolve error', e);
+        setStatus('⚠ Gagal memuat foto. Ketuk untuk coba lagi.', true);
+      }
+      MEDIA_BUSY = false;
+    }
+    window.retryMedia = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} resolveAllWikimediaMedia(); };
+
+    function fallbackArt(title, sub, bg = '#3b2714') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stop-color="#c9a24b" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="${bg}" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="600" height="400" fill="${bg}"/>
+        <rect width="600" height="400" fill="url(#g)"/>
+        <rect x="18" y="18" width="564" height="364" fill="none" stroke="#c9a24b" stroke-width="4"/>
+        <rect x="28" y="28" width="544" height="344" fill="none" stroke="#c9a24b" stroke-width="1.5" stroke-dasharray="8 6"/>
+        <g transform="translate(300,175)" stroke="#e8c27a" stroke-width="2" fill="none" opacity="0.65">
+          <rect x="-55" y="-55" width="110" height="110"/>
+          <rect x="-55" y="-55" width="110" height="110" transform="rotate(45)"/>
+          <circle r="32"/>
+        </g>
+        <text x="300" y="295" fill="#f3e9d2" font-family="Georgia,serif" font-size="24" font-weight="bold" text-anchor="middle">${title.replace(/&/g, '&amp;')}</text>
+        <text x="300" y="328" fill="#e8c27a" font-family="Georgia,serif" font-size="15" font-style="italic" text-anchor="middle">${(sub || 'Arsip Museum Jejak Islam').replace(/&/g, '&amp;')}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const MEDIA = {
+      bgm: [
+        'https://www.dropbox.com/scl/fi/pj6467pv8y10tax8w4ql1/Instrumen-gamelan-Tombo-ati-Tombo-ati-versi-gamelan.mp3?rlkey=zp5zfwg63x2v7n42861f5cspl&st=04zv6vxj&raw=1',
+        'assets/audio/bgm.mp3'
+      ],
+      img: k => RESOLVED_IMG[k] || LOCAL_IMG[k] || null,
+      aud: k => `assets/audio/${k}.mp3`,
+      vid: k => RESOLVED_VID[k] || null
+    };
+
+    const S3 = 'Poesponegoro & Notosusanto, Sejarah Nasional Indonesia Jilid III; Hamka, Sejarah Umat Islam; M.C. Ricklefs, A History of Modern Indonesia (Arsip Foto: Wikimedia Commons / Tropenmuseum)';
+
+    /* ===== DATA ZONA & KOLEKSI ===== */
+    const Z = [
+      {
+        n: 'Gerbang Museum', c: '#8a5a2b',
+        nar: 'Selamat datang di Jejak Islam: Harmoni Budaya Nusantara. Saya NARA, Nusantara Archive and Research Assistant. Klik bingkai di dinding untuk melihat, membaca, dan mendengarkan koleksi.',
+        src: 'Proyek PAI & Arsip Wikimedia Commons',
+        it: [['logo', 'Jejak Islam', 'Balai Pameran Islam Sultan Haji Hassanal Bolkiah – PEI', 'Museum virtual tentang sejarah masuknya Islam, akulturasi budaya, dan multikulturalisme di Indonesia.']]
+      },
+      {
+        n: 'Grand Lobby', c: '#6b4423',
+        nar: 'Ini lobby museum. Di sini ada peta zona dan petunjuk navigasi. Perjalanan disusun mengikuti urutan waktu.',
+        src: 'Proyek PAI & Arsip Wikimedia Commons',
+        it: [
+          ['nara', 'NARA – Pemandu Museum', 'Resepsionis digital', 'Karakter pemandu yang menyapa dan memberi petunjuk singkat tiap zona dalam balutan busana tradisional Nusantara.'],
+          ['peta', 'Peta Museum', 'Zona 3–11', 'Zona 3 Awal Islam, 4 Kerajaan Islam, 5 Walisongo, 6 Akulturasi, 7 Tradisi, 8 Tokoh, 9 Islam & Multikulturalisme, 10 Nilai Islam, 11 Refleksi.']
+        ]
+      },
+      {
+        n: 'Zona 3 – Awal Masuknya Islam', c: '#1f4d2b',
+        nar: 'Zona ini menjelaskan bagaimana Islam masuk ke Nusantara lewat jalur perdagangan maritim.',
+        src: S3,
+        it: [
+          ['jalur', 'Jalur Masuknya Islam', 'Abad ke-7 hingga ke-13', 'Islam menyebar lewat perdagangan, perkawinan, pendidikan, dakwah, tasawuf, dan kesenian.'],
+          ['teori', 'Tiga Teori Masuknya Islam', 'Perdebatan sejarawan', 'Teori Gujarat (abad ke-13), Arab/Mekah (abad ke-7, dipegang antara lain Hamka), dan Persia. Para ahli masih berdebat; tampilkan ketiganya.'],
+          ['pasai', 'Makam Sultan Malik as-Salih', 'Samudra Pasai, Aceh Utara; wafat 696 H (1297 M)', 'Nisan makam pendiri Samudra Pasai, salah satu bukti tertulis awal kerajaan Islam di Nusantara.'],
+          ['leran', 'Makam Fatimah binti Maimun', 'Leran, Gresik; bertanggal 475 H (1082 M)', 'Nisan berhuruf Arab di Jawa Timur, sering dikutip sebagai bukti awal komunitas Muslim di Jawa.'],
+          ['jung', 'Jung Jawa dan Jalur Rempah', 'Perdagangan maritim', 'Kapal dagang besar dan rempah menghubungkan Nusantara dengan Arab, India, dan Persia.']
+        ]
+      },
+      {
+        n: 'Zona 4 – Kerajaan Islam', c: '#7a3b1d',
+        nar: 'Kerajaan-kerajaan Islam tumbuh di pesisir Nusantara. Klik tiap bingkai untuk periode, lokasi, tokoh, dan peninggalannya.',
+        src: S3,
+        it: [
+          ['k_pasai', 'Samudra Pasai', 'Aceh; abad ke-13', 'Kerajaan Islam awal di Nusantara; pendirinya Sultan Malik as-Salih. Peninggalan: makam dan nisan di Aceh Utara.'],
+          ['k_aceh', 'Kesultanan Aceh', 'Aceh; ± 1496–1903', 'Mencapai puncak pada masa Sultan Iskandar Muda (1607–1636). Peninggalan: Masjid Raya Baiturrahman.'],
+          ['k_demak', 'Kesultanan Demak', 'Jawa Tengah; akhir abad ke-15 – abad ke-16', 'Kesultanan Islam pertama di Jawa, didirikan Raden Patah. Peninggalan: Masjid Agung Demak.'],
+          ['k_mataram', 'Mataram Islam', 'Jawa; akhir abad ke-16 – ke-18', 'Puncak pada masa Sultan Agung (1613–1645). Warisan budayanya hidup di Yogyakarta dan Surakarta.'],
+          ['k_ternate', 'Kesultanan Ternate', 'Maluku Utara', 'Pusat perdagangan cengkih dan kekuatan Islam di Maluku.'],
+          ['k_tidore', 'Kesultanan Tidore', 'Maluku Utara', 'Saingan sekaligus mitra Ternate; tokoh terkenal Sultan Nuku (abad ke-18).'],
+          ['k_gowa', 'Kesultanan Gowa-Tallo', 'Sulawesi Selatan; abad ke-17', 'Pusat dagang Makassar; Sultan Hasanuddin memimpin perlawanan, berakhir Perjanjian Bongaya 1667.'],
+          ['k_banjar', 'Kesultanan Banjar', 'Kalimantan Selatan; berdiri abad ke-16', 'Dikenal sejak Sultan Suriansyah; pusat Islam dan perdagangan di Kalimantan.']
+        ]
+      },
+      {
+        n: 'Zona 5 – Walisongo', c: '#5b3a1a',
+        nar: 'Walisongo berdakwah lewat budaya, seni, dan pendidikan. Sebagian kisah mereka hidup dalam tradisi lisan, sehingga perlu dibaca dengan hati-hati.',
+        src: 'Agus Sunyoto, Atlas Wali Songo; Poesponegoro & Notosusanto, SNI III; Arsip Foto Wikimedia Commons.',
+        it: [
+          ['w1', 'Maulana Malik Ibrahim', 'Gresik', 'Dikenal sebagai tokoh awal Walisongo yang berdakwah di pesisir Jawa Timur.'],
+          ['w2', 'Sunan Ampel', 'Surabaya', 'Mendirikan pusat pendidikan di Ampeldenta.'],
+          ['w3', 'Sunan Bonang', 'Tuban', 'Dikaitkan dengan dakwah lewat musik gamelan dan tembang.'],
+          ['w4', 'Sunan Drajat', 'Lamongan', 'Dikenal dengan ajaran kepedulian sosial.'],
+          ['w5', 'Sunan Giri', 'Gresik', 'Mendirikan pesantren Giri yang berpengaruh.'],
+          ['w6', 'Sunan Kalijaga', 'Kadilangu, Demak', 'Dikaitkan dengan wayang dan seni sebagai media dakwah.'],
+          ['w7', 'Sunan Kudus', 'Kudus', 'Dikenal menghargai budaya setempat; dikaitkan dengan Masjid Menara Kudus.'],
+          ['w8', 'Sunan Muria', 'Gunung Muria, Kudus', 'Berdakwah di kalangan masyarakat desa dan petani.'],
+          ['w9', 'Sunan Gunung Jati', 'Cirebon', 'Dikaitkan dengan berdirinya Kesultanan Cirebon dan Banten.'],
+          ['wayang', 'Wayang Storytelling', 'Jawa', 'Wayang dipakai sebagai media dakwah. Simak dokumentasi pertunjukan wayang kulit di koleksi ini.']
+        ]
+      },
+      {
+        n: 'Zona 6 – Akulturasi', c: '#8a6a1d',
+        nar: 'Akulturasi adalah pertemuan budaya yang menghasilkan bentuk baru tanpa menghapus semua identitas lama. Lihat fitur sebelum dan sesudah pada Masjid Menara Kudus.',
+        src: 'Kemendikbud/Cagar Budaya; Poesponegoro & Notosusanto, SNI III; Wikimedia Commons',
+        it: [
+          ['kudus', 'Masjid Menara Kudus', 'Kudus, Jawa Tengah; abad ke-16', 'Menaranya memperlihatkan pengaruh arsitektur lokal. Sebelum: bentuk bangunan pra-Islam Jawa. Sesudah: menara masjid untuk azan.'],
+          ['tajug', 'Atap Tajug / Tumpang', 'Masjid tradisional Jawa', 'Atap bertingkat khas Jawa dipakai pada masjid, contohnya Masjid Agung Demak.'],
+          ['batik', 'Batik', 'Jawa', 'Ekspresi budaya Jawa yang di sejumlah daerah memuat pengaruh motif Islam.'],
+          ['kaligrafi', 'Kaligrafi', 'Seni Islam', 'Tulisan Arab sebagai seni, dipadukan dengan ornamen lokal.']
+        ]
+      },
+      {
+        n: 'Zona 7 – Keberagaman Tradisi', c: '#3c5a2b',
+        nar: 'Tradisi Muslim Indonesia beragam. Tiap tradisi punya konteks dan makna sendiri.',
+        src: 'Kemendikbud (WBTB Indonesia); Arsip Foto Wikimedia Commons.',
+        it: [
+          ['sekaten', 'Sekaten & Grebeg Maulud', 'Yogyakarta & Surakarta', 'Tradisi peringatan Maulid Nabi di keraton, memadukan dakwah dan budaya Jawa.'],
+          ['tabuik', 'Tabuik', 'Pariaman, Sumatera Barat', 'Tradisi bulan Muharram yang berkembang menjadi festival budaya setempat.'],
+          ['dugderan', 'Dugderan', 'Semarang', 'Tradisi menyambut Ramadan.'],
+          ['kenduri', 'Kenduri Maulid', 'Aceh', 'Makan bersama dalam rangka Maulid Nabi.'],
+          ['topat', 'Perang Topat', 'Lombok, NTB', 'Dilakukan di Pura Lingsar oleh warga Sasak Muslim dan Hindu Bali, simbol kerukunan.']
+        ]
+      },
+      {
+        n: 'Zona 8 – Tokoh Islam', c: '#4a3a2a',
+        nar: 'Tokoh-tokoh ini berperan dalam pendidikan dan organisasi Islam di Indonesia.',
+        src: 'Biografi resmi organisasi; Hamka, Sejarah Umat Islam; Wikimedia Commons',
+        it: [
+          ['dahlan', 'KH Ahmad Dahlan', 'Pendiri Muhammadiyah, 1912', 'Mengembangkan pendidikan modern dan pelayanan sosial.'],
+          ['hasyim', 'KH Hasyim Asy\'ari', 'Pendiri Nahdlatul Ulama, 1926', 'Ulama pesantren Tebuireng yang mendirikan NU.'],
+          ['nawawi', 'Syekh Nawawi al-Bantani', '1813–1897', 'Ulama dari Banten yang mengajar dan menulis kitab di Mekah.'],
+          ['hamka', 'Buya Hamka', '1908–1981', 'Ulama dan sastrawan dari Minangkabau; Ketua MUI pertama.'],
+          ['pesantren', 'Pesantren, Madrasah, Ormas', 'Perkembangan pendidikan', 'Lembaga pendidikan dan organisasi Islam yang membentuk masyarakat.']
+        ]
+      },
+      {
+        n: 'Zona 9 – Harmony Gallery', c: '#1d3a4a',
+        nar: 'Ini ruang pengalaman. Tekan kata-kata nilai pada dinding untuk melihat artinya dalam kehidupan sehari-hari.',
+        src: 'Al-Qur\'an Kemenag; Pancasila & Bhinneka Tunggal Ika',
+        it: [
+          ['multi', 'Apa itu Multikulturalisme?', 'Konsep', 'Pengakuan dan penghargaan terhadap keberagaman suku, bahasa, adat, dan agama.'],
+          ['hujurat', 'QS. Al-Hujurat: 49:13', 'Dasar keberagaman', 'Manusia diciptakan berbangsa dan bersuku agar saling mengenal.'],
+          ['v1', 'Toleransi', 'Nilai', 'Saling menghormati meski berbeda keyakinan dan adat.'],
+          ['v2', 'Persaudaraan', 'Nilai', 'Menjaga hubungan baik antarwarga tanpa memandang latar belakang.'],
+          ['v3', 'Keadilan', 'Nilai', 'Memperlakukan semua orang secara adil.'],
+          ['v4', 'Menghargai Perbedaan', 'Nilai', 'Perbedaan adalah kenyataan hidup yang perlu dihargai.'],
+          ['v5', 'Gotong Royong', 'Nilai', 'Bekerja bersama untuk kepentingan umum.'],
+          ['tantangan', 'Tantangan Hari Ini', 'Masa kini', 'Diskriminasi, intoleransi, dan konflik sosial tetap perlu dihadapi lewat dialog.']
+        ]
+      },
+      {
+        n: 'Zona 10 – Nilai Islam', c: '#2a4a3a',
+        nar: 'Islam mengajarkan nilai-nilai yang mendukung hidup bersama dalam keberagaman.',
+        src: 'Al-Qur\'an dan tafsir Kemenag',
+        it: [
+          ['tasamuh', 'Tasamuh', 'Toleransi', 'Sikap menghargai perbedaan.'],
+          ['taaruf', 'Ta\'aruf', 'Saling mengenal', 'Saling mengenal antarsuku dan bangsa.'],
+          ['ukhuwah', 'Ukhuwah', 'Persaudaraan', 'Hubungan baik antarmanusia.'],
+          ['adil', 'Adil', 'Keadilan', 'Bersikap adil tanpa membedakan latar belakang.'],
+          ['rahmat', 'Rahmatan lil \'alamin', 'Rahmat bagi semesta', 'Islam sebagai rahmat bagi seluruh alam.']
+        ]
+      },
+      {
+        n: 'Zona 11 – Reflection Room', c: '#3a3a3a',
+        nar: 'Perbedaan bukan alasan untuk terpecah, tetapi kesempatan untuk saling mengenal. Silakan renungkan dan tulis kesanmu.',
+        src: 'Proyek PAI',
+        it: [
+          ['refleksi', 'Perbedaan bukan alasan untuk terpecah', 'Refleksi', 'Apa hal baru yang kamu pelajari? Mengapa kita harus menghargai keberagaman? Apa yang bisa kamu lakukan?'],
+          ['buku', 'Buku Tamu Digital', 'Tulis pesan', '__guest']
+        ]
+      },
+      {
+        n: 'Museum Exit', c: '#5b3a1a',
+        nar: 'Terima kasih telah menjadi bagian dari perjalanan Jejak Islam dan Harmoni Budaya Nusantara.',
+        src: 'Proyek PAI',
+        it: [['sert', 'Sertifikat Kunjungan', 'Selesai', '__cert']]
+      }
+    ];
+
+    const TL = [
+      [1082, 'Nisan Fatimah binti Maimun di Leran, Gresik (475 H).'],
+      [1297, 'Wafat Sultan Malik as-Salih, Samudra Pasai (696 H).'],
+      [1475, 'Kesultanan Demak berdiri (kisaran akhir abad ke-15).'],
+      [1607, 'Sultan Iskandar Muda memimpin Aceh (1607–1636).'],
+      [1667, 'Perjanjian Bongaya mengakhiri perang Gowa dengan VOC.'],
+      [1912, 'Muhammadiyah didirikan KH Ahmad Dahlan.'],
+      [1926, 'Nahdlatul Ulama didirikan KH Hasyim Asy\'ari.'],
+      [1945, 'Proklamasi Kemerdekaan Indonesia.']
+    ];
+
+    const DT = {
+      jalur: "Para pedagang Muslim dari Arab, Persia, dan India singgah di pelabuhan Nusantara. Hubungan dagang berlanjut menjadi perkawinan dengan penduduk setempat, pengajaran agama, dakwah ulama dan sufi, serta kesenian. Penyebarannya bertahap dan terutama lewat interaksi sosial di wilayah pesisir.",
+      teori: "Teori Gujarat (dipelopori Pijnappel dan Snouck Hurgronje) menyebut pedagang Gujarat membawa Islam sekitar abad ke-13. Teori Arab/Mekah (antara lain dipegang Hamka) menyebut Islam datang langsung dari Arab sejak abad ke-7. Teori Persia (antara lain Hoesein Djajadiningrat) menyoroti kemiripan tradisi. Tiap teori punya bukti dan kritik.",
+      pasai: "Nisan Sultan Malik as-Salih bertarikh 696 H (1297 M) dan memuat tulisan Arab. Marco Polo (1292) singgah di Perlak, sedangkan Ibnu Battuta (sekitar 1345) mengunjungi Samudra Pasai dan menceritakan keadaannya.",
+      leran: "Nisan di Leran memuat tulisan Arab dengan angka tahun 475 H (1082 M). Sebagian ahli masih memperdebatkan penanggalannya, sehingga perlu disajikan sebagai bukti awal yang diperdebatkan.",
+      jung: "Jung adalah kapal layar besar Nusantara untuk pelayaran jauh. Jalur rempah menghubungkan cengkih dan pala dari Maluku, lada dari Sumatra, dan kapur barus dari Barus dengan pasar India, Arab, dan Persia.",
+      k_pasai: "Berdiri sekitar akhir abad ke-13 sebagai pusat dagang lada dan penyebaran Islam di Selat Malaka. Ditaklukkan Aceh pada 1524 M.",
+      k_aceh: "Tradisi menyebut berdiri sekitar 1496; Sultan Ali Mughayat Syah memerintah di awal abad ke-16. Pada masa Iskandar Muda (1607–1636) wilayahnya luas dan Banda Aceh menjadi pusat ilmu Islam. Peninggalan: Masjid Raya Baiturrahman dan Gunongan.",
+      k_demak: "Didirikan Raden Patah ketika kekuasaan Majapahit melemah, dengan dukungan para wali. Mencapai puncak pada masa Sultan Trenggana (1521–1546), lalu melemah. Peninggalan: Masjid Agung Demak.",
+      k_mataram: "Berawal dari Kotagede pada akhir abad ke-16. Sultan Agung (1613–1645) memperluas wilayah dan pada 1633 memadukan kalender Hijriah dengan kalender Jawa. Setelah Perjanjian Giyanti 1755 wilayahnya terbagi menjadi Yogyakarta dan Surakarta.",
+      k_ternate: "Penghasil cengkih utama. Menurut tradisi, Sultan Zainal Abidin memeluk Islam pada akhir abad ke-15. Sultan Baabullah (1570–1583) mengusir Portugis dari Ternate pada 1575.",
+      k_tidore: "Bersama Ternate menjadi dua kekuatan utama Maluku. Sultan Nuku (memerintah 1797–1805) memimpin perlawanan terhadap VOC.",
+      k_gowa: "Kerajaan kembar Gowa-Tallo memeluk Islam sekitar 1605 dan menjadikan Makassar pelabuhan dagang besar. Sultan Hasanuddin (1653–1669) melawan VOC hingga Perjanjian Bongaya 1667.",
+      k_banjar: "Menurut tradisi, Pangeran Samudera memeluk Islam dengan dukungan Demak dan bergelar Sultan Suriansyah (sekitar 1526). Ulama terkenalnya, Syekh Muhammad Arsyad al-Banjari (1710–1812).",
+      w1: "Menurut tradisi berasal dari Asia Barat atau Tengah dan wafat 822 H (1419 M); makamnya di Gresik. Membina masyarakat lewat perdagangan dan pertanian.",
+      w2: "Bernama kecil Raden Rahmat. Mendirikan pesantren di Ampeldenta, Surabaya, yang melahirkan banyak murid, termasuk Sunan Bonang dan Sunan Giri.",
+      w3: "Raden Makhdum Ibrahim, putra Sunan Ampel. Menurut tradisi memakai gamelan dan tembang bernuansa tasawuf sebagai sarana dakwah.",
+      w4: "Raden Qasim, putra Sunan Ampel. Dikenal dengan ajaran kepedulian sosial kepada fakir miskin; berdakwah di Drajat, Lamongan.",
+      w5: "Raden Paku, murid Sunan Ampel. Pesantren Giri di Gresik menjadi pusat pendidikan dengan murid dari berbagai pulau.",
+      w6: "Raden Said. Menurut tradisi memakai wayang, gamelan, dan tembang sebagai media dakwah; dimakamkan di Kadilangu, Demak. Banyak kisahnya berasal dari tradisi lisan.",
+      w7: "Ja'far Shadiq. Dikaitkan dengan Masjid Menara Kudus (1549). Tradisi setempat menyebut ia melarang menyembelih sapi demi menghormati umat Hindu.",
+      w8: "Raden Umar Said. Berdakwah di lereng Gunung Muria kepada petani dan nelayan lewat kesenian dan kegiatan ekonomi.",
+      w9: "Syarif Hidayatullah. Berdakwah di Cirebon dan Banten; dikaitkan dengan berdirinya Kesultanan Cirebon dan Banten.",
+      wayang: "Wayang kulit sudah ada sebelum Islam, lalu diadaptasi dengan memuat nilai Islam. Kisah Sunan Kalijaga sebagai dalang terutama bersumber dari tradisi lisan.",
+      kudus: "Menara berbentuk mirip candi dari bata merah, dikaitkan dengan Sunan Kudus. Mihrab masjid memuat prasasti berangka 956 H (1549 M). Sebelum: bentuk bangunan Jawa pra-Islam. Sesudah: menara itu dipakai untuk azan.",
+      tajug: "Atap bertingkat (tajug atau tumpang) dipakai pada masjid Jawa kuno seperti Masjid Agung Demak. Tingkatannya sering ditafsirkan sebagai iman, Islam, dan ihsan.",
+      batik: "UNESCO menetapkan batik Indonesia sebagai Warisan Budaya Takbenda pada 2 Oktober 2009. Batik pesisir (misalnya Cirebon, Pekalongan, Bengkulu) menyerap beragam pengaruh, termasuk Arab dan Tionghoa, bahkan memakai motif kaligrafi.",
+      kaligrafi: "Kaligrafi Arab (khat) tampil pada mushaf, nisan, dan ukiran masjid. Di Nusantara sering dipadukan dengan motif sulur lokal.",
+      sekaten: "Diselenggarakan keraton Yogyakarta dan Surakarta untuk Maulid Nabi (12 Rabiul Awal). Gamelan pusaka dibunyikan di halaman masjid, ditutup Grebeg Maulud berupa gunungan yang dibagikan.",
+      tabuik: "Perayaan bulan Muharram di Pariaman yang berakhir dengan membuang tabuik ke laut. Asalnya terkait peringatan wafatnya Husain bin Ali di Karbala; kini dimaknai masyarakat sebagai tradisi budaya.",
+      dugderan: "Tradisi Semarang menyambut Ramadan sejak akhir abad ke-19. Namanya dari bunyi bedug (dug) dan meriam (der), dengan karnaval Warak Ngendog.",
+      kenduri: "Di Aceh, kenduri Maulid berlangsung hingga beberapa bulan, ditandai makan bersama di meunasah dan gampong.",
+      topat: "Dilaksanakan di Pura Lingsar, Lombok Barat. Warga Sasak Muslim dan Hindu Bali saling melempar ketupat sebagai tanda syukur dan kerukunan.",
+      dahlan: "Lahir di Yogyakarta pada 1868. Mendirikan Muhammadiyah pada 18 November 1912 dan mengembangkan sekolah modern, layanan kesehatan, serta gerakan Aisyiyah.",
+      hasyim: "Lahir di Jombang pada 1871, mendirikan Pesantren Tebuireng (1899) dan Nahdlatul Ulama (31 Januari 1926). Dikenal sebagai penggagas Resolusi Jihad 1945.",
+      nawawi: "Lahir di Banten pada 1813, mengajar di Masjidil Haram. Karya tafsirnya Marah Labid dan banyak kitab fikih dipelajari di pesantren Nusantara. Wafat di Mekah pada 1897.",
+      hamka: "Haji Abdul Malik Karim Amrullah, penulis Tafsir Al-Azhar dan novel Tenggelamnya Kapal Van Der Wijck. Ketua MUI pertama (1975).",
+      pesantren: "Pesantren berkembang sejak masa awal penyebaran Islam. Madrasah modern muncul awal abad ke-20, misalnya Adabiyah di Padang (1909). Sarekat Islam (1912), Muhammadiyah (1912), dan NU (1926) ikut membentuk pendidikan dan gerakan kebangsaan.",
+      multi: "Multikulturalisme mengakui dan menghormati keragaman suku, bahasa, agama, dan adat dalam satu masyarakat. Semboyan Bhinneka Tunggal Ika berasal dari kakawin Sutasoma karya Mpu Tantular.",
+      hujurat: "Terjemahan Kemenag: manusia diciptakan dari laki-laki dan perempuan, dijadikan berbangsa dan bersuku agar saling mengenal; yang paling mulia di sisi Allah ialah yang paling bertakwa.",
+      v1: "Contoh: warga saling mengucapkan selamat hari raya dan menjaga ketenangan ibadah tetangga yang berbeda keyakinan.",
+      v2: "Dikenal tiga bentuk: ukhuwah Islamiyah (seiman), wathaniyah (sebangsa), dan basyariyah (sesama manusia).",
+      v3: "Contoh: pelayanan publik dan hukum tidak membeda-bedakan suku atau agama.",
+      v4: "Contoh: pelajar dari berbagai daerah belajar bersama tanpa mengejek logat atau adat.",
+      v5: "Contoh: warga lintas agama bersama membersihkan lingkungan dan membantu korban bencana.",
+      tantangan: "Tantangannya antara lain ujaran kebencian, diskriminasi, intoleransi, dan konflik sosial. Jalan keluarnya: dialog, hukum yang adil, pendidikan toleransi, dan peran generasi muda.",
+      tasamuh: "Berasal dari kata samh (lapang). Rujukan: QS. Al-Kafirun: 6 dan QS. Al-Baqarah: 256 (tidak ada paksaan dalam agama).",
+      taaruf: "Dari QS. Al-Hujurat: 13: perbedaan bangsa dan suku bertujuan agar manusia saling mengenal, bukan saling merendahkan.",
+      ukhuwah: "Meliputi ukhuwah Islamiyah, wathaniyah, dan basyariyah, sehingga hubungan baik mencakup sesama Muslim, sesama warga bangsa, dan sesama manusia.",
+      adil: "QS. An-Nisa: 58 memerintahkan menetapkan hukum dengan adil. QS. Al-Ma'idah: 8 mengingatkan agar kebencian pada suatu kaum tidak membuat kita berlaku tidak adil.",
+      rahmat: "QS. Al-Anbiya: 107 menyebut Nabi Muhammad diutus sebagai rahmat bagi seluruh alam; dalam hidup bersama berarti membawa manfaat dan kasih sayang kepada semua."
+    };
+
+    const SL = {
+      jalur: [["Perdagangan", ["Pelabuhan pesisir seperti Samudra Pasai dan Gresik menjadi tempat singgah pedagang Muslim", "Pedagang Arab, Persia, dan India memperdagangkan rempah, lada, dan kain", "Bandar dagang menjadi pusat pertemuan budaya dan komunitas Muslim awal"]], ["Perkawinan", ["Pedagang Muslim menikah dengan penduduk setempat, termasuk keluarga bangsawan", "Pernikahan membentuk keluarga dan jaringan sosial Muslim yang baru", "Keturunannya ikut memperkuat komunitas Islam di pesisir"]], ["Pendidikan", ["Pesantren, surau, dan meunasah menjadi pusat belajar agama", "Ulama mengajarkan Al-Qur'an, fikih, dan tasawuf", "Jaringan guru dan murid menyebarkan ajaran antarwilayah"]], ["Dakwah", ["Ulama dan sufi berdakwah dengan pendekatan damai dan budaya setempat", "Menurut tradisi, Walisongo memakai wayang dan gamelan sebagai media", "Istana yang memeluk Islam ikut mendorong penyebarannya"]]],
+      teori: [["Teori Gujarat", ["Dikemukakan antara lain oleh Pijnappel dan Snouck Hurgronje", "Dasar: kemiripan nisan Pasai dengan nisan di Cambay, Gujarat", "Perkiraan masuknya Islam: abad ke-13", "Kritik: Islam diduga sudah hadir lebih awal"]], ["Teori Arab/Mekah", ["Dipegang antara lain oleh Hamka dan disimpulkan dalam seminar di Medan (1963)", "Islam diduga datang langsung dari Arab sejak abad ke-7", "Dasar: berita Tiongkok tentang permukiman Arab di Sumatra dan kesamaan mazhab Syafi'i"]], ["Teori Persia", ["Dikemukakan antara lain oleh Hoesein Djajadiningrat", "Dasar: kemiripan tradisi seperti peringatan 10 Muharram (Tabuik)", "Kritik: kemiripan bisa muncul lewat proses lain"]]],
+      k_pasai: [["Periode dan tokoh", ["Berdiri sekitar akhir abad ke-13", "Pendiri: Sultan Malik as-Salih (wafat 1297)", "Ditaklukkan Aceh pada 1524"]], ["Peran dan peninggalan", ["Pusat dagang lada dan kajian Islam di Selat Malaka", "Peninggalan: makam dan nisan di Aceh Utara", "Dikunjungi Ibnu Battuta sekitar 1345"]]],
+      k_aceh: [["Periode dan tokoh", ["Tradisi menyebut berdiri sekitar 1496", "Sultan Ali Mughayat Syah memerintah di awal abad ke-16", "Puncak pada masa Sultan Iskandar Muda (1607–1636)"]], ["Peran dan peninggalan", ["Banda Aceh menjadi pusat ilmu Islam", "Berpengaruh besar di Selat Malaka", "Peninggalan: Masjid Raya Baiturrahman dan Gunongan"]]],
+      k_demak: [["Periode dan tokoh", ["Berdiri akhir abad ke-15; pendirinya Raden Patah", "Sultan Trenggana memerintah 1521–1546", "Melemah pada pertengahan abad ke-16"]], ["Peran dan peninggalan", ["Kesultanan Islam pertama di Jawa dan pusat dakwah para wali", "Peninggalan: Masjid Agung Demak", "Menjadi mata rantai menuju Pajang dan Mataram Islam"]]],
+      k_mataram: [["Periode dan tokoh", ["Berpusat di Kotagede sejak akhir abad ke-16", "Sultan Agung memerintah 1613–1645", "Terbagi menjadi Yogyakarta dan Surakarta setelah 1755"]], ["Peran dan warisan", ["Memadukan kalender Hijriah dan Jawa (1633)", "Warisan: keraton, tradisi Sekaten, dan seni Jawa", "Wayang dan gamelan terus dipelihara"]]],
+      k_ternate: [["Periode dan tokoh", ["Menurut tradisi, Sultan Zainal Abidin memeluk Islam pada akhir abad ke-15", "Sultan Baabullah memerintah 1570–1583", "Mengusir Portugis dari Ternate pada 1575"]], ["Peran dan peninggalan", ["Penghasil cengkih utama dan pusat perdagangan rempah", "Peninggalan: keraton dan Masjid Sultan Ternate", "Berhubungan erat sekaligus bersaing dengan Tidore"]]],
+      k_tidore: [["Periode dan tokoh", ["Kesultanan di Maluku Utara yang berkembang sejak abad ke-15–16", "Sultan Nuku memerintah 1797–1805", "Memimpin perlawanan terhadap VOC"]], ["Peran dan peninggalan", ["Salah satu pusat perdagangan rempah", "Peninggalan: kedaton Kesultanan Tidore", "Bersama Ternate menjadi kekuatan utama Maluku"]]],
+      k_gowa: [["Periode dan tokoh", ["Memeluk Islam sekitar 1605", "Sultan Hasanuddin memerintah 1653–1669", "Perjanjian Bongaya (1667) mengakhiri perang dengan VOC"]], ["Peran dan peninggalan", ["Pelabuhan Makassar menjadi bandar dagang terbuka", "Peninggalan: Benteng Somba Opu dan makam Sultan Hasanuddin", "Dikenal sebagai pusat pelayaran Bugis-Makassar"]]],
+      k_banjar: [["Periode dan tokoh", ["Menurut tradisi berdiri sekitar 1526", "Pangeran Samudera bergelar Sultan Suriansyah", "Menurut tradisi mendapat dukungan Demak"]], ["Peran dan peninggalan", ["Pusat dagang lada dan penyebaran Islam di Kalimantan Selatan", "Ulama terkenal: Syekh Muhammad Arsyad al-Banjari (1710–1812)", "Peninggalan: Masjid Sultan Suriansyah di Banjarmasin"]]],
+      w1: [["Peninggalan & Jejak Dakwah", ["Kompleks Makam Maulana Malik Ibrahim di Gapura Wetan, Gresik", "Nisan berinskripsi Arab bertarikh 822 H (1419 M)", "Pusat pembinaan masyarakat pesisir lewat perdagangan dan pertanian"]]],
+      w2: [["Peninggalan & Jejak Dakwah", ["Masjid Agung Sunan Ampel di kawasan Ampeldenta, Surabaya", "Pesantren Ampeldenta yang melahirkan para ulama dan wali", "Ajaran Moh Limo sebagai pedoman moral masyarakat"]]],
+      w3: [["Peninggalan & Jejak Dakwah", ["Kompleks Makam Sunan Bonang di Tuban", "Instrumen bonang dan gending Jawa bernuansa tasawuf", "Karya sastra suluk seperti Suluk Wujil"]]],
+      w4: [["Peninggalan & Jejak Dakwah", ["Museum dan Makam Sunan Drajat di Paciran, Lamongan", "Gamelan Singo Mengkok sebagai media dakwah seni", "Falsafah Catur Piwulang tentang kepedulian sosial"]]],
+      w5: [["Peninggalan & Jejak Dakwah", ["Kompleks Makam dan Masjid Sunan Giri di Kebomas, Gresik", "Pesantren Giri Kedaton sebagai pusat pendidikan Nusantara", "Tembang dolanan anak bernilai pendidikan agama"]]],
+      w6: [["Peninggalan & Jejak Dakwah", ["Masjid Agung Demak dan situs Kadilangu, Demak", "Adaptasi wayang kulit, gamelan, dan tembang Ilir-ilir", "Perancangan busana takwa dan tradisi sekaten"]]],
+      w7: [["Peninggalan & Jejak Dakwah", ["Masjid Al-Aqsha Menara Kudus (956 H / 1549 M)", "Arsitektur menara bata merah bercorak akulturasi Jawa-Hindu", "Tradisi penghormatan antarumat beragama di Kudus"]]],
+      w8: [["Peninggalan & Jejak Dakwah", ["Kompleks Makam dan Masjid Sunan Muria di Colo, Gunung Muria", "Tembang Sinom dan Kinanti untuk dakwah masyarakat pedesaan", "Pendekatan dakwah yang menyatu dengan tradisi petani dan nelayan"]]],
+      w9: [["Peninggalan & Jejak Dakwah", ["Keraton Kasepuhan dan Astana Gunung Jati, Cirebon", "Masjid Agung Sang Cipta Rasa di Cirebon", "Peran dalam berdirinya Kesultanan Cirebon dan Banten"]]],
+      kudus: [["Sejarah", ["Dikaitkan dengan Sunan Kudus", "Prasasti pada mihrab berangka 956 H (1549 M)", "Berada di kompleks Masjid Al-Aqsha Menara Kudus"]], ["Unsur arsitektur lokal", ["Menara bata merah berbentuk mirip candi", "Atap tumpang dan gapura bergaya Jawa-Hindu", "Bentuk lokal dipakai untuk fungsi masjid"]], ["Nilai toleransi", ["Tradisi setempat menyebut penghormatan kepada umat Hindu, misalnya tidak menyembelih sapi", "Dipandang sebagai contoh akulturasi yang berkelanjutan", "Sampaikan sebagai tradisi lokal dan rujuk sumber akademik"]]],
+      tajug: [["Bentuk", ["Atap bertingkat tiga atau lima", "Dikenal sebagai tajug atau tumpang", "Contoh: Masjid Agung Demak"]], ["Makna", ["Dikaitkan dengan bentuk meru pada bangunan Jawa pra-Islam", "Sering ditafsirkan sebagai iman, Islam, dan ihsan", "Penafsirannya beragam menurut sumber"]]],
+      batik: [["Pengakuan", ["UNESCO menetapkan batik sebagai Warisan Budaya Takbenda pada 2 Oktober 2009", "Setiap 2 Oktober diperingati Hari Batik Nasional", "Teknik utama: tulis dan cap"]], ["Pengaruh budaya", ["Batik pesisir menyerap pengaruh Arab dan Tionghoa", "Contoh motif kaligrafi: batik besurek Bengkulu", "Tidak semua motif batik bermakna keagamaan"]]],
+      kaligrafi: [["Seni khat", ["Gaya khat seperti naskhi, tsuluts, dan kufi", "Dipakai pada mushaf, nisan, dan masjid", "Ayat dan nama Allah dihias dengan indah"]], ["Perpaduan lokal", ["Dipadukan dengan sulur dan flora Nusantara", "Muncul pada ukiran kayu, batik, dan nisan", "Contoh: nisan-nisan kuno di Aceh"]]],
+      sekaten: [["Waktu dan asal", ["Diselenggarakan untuk Maulid Nabi (12 Rabiul Awal)", "Dilakukan keraton Yogyakarta dan Surakarta", "Berlangsung sekitar satu pekan"]], ["Rangkaian acara", ["Gamelan pusaka dibunyikan di halaman masjid", "Pasar malam di sekitar keraton", "Ditutup Grebeg Maulud: gunungan dibagikan"]]],
+      tabuik: [["Asal usul", ["Terkait peringatan wafatnya Husain bin Ali di Karbala", "Berkembang di Pariaman, Sumatera Barat", "Dilaksanakan pada bulan Muharram"]], ["Makna masa kini", ["Dimaknai masyarakat sebagai tradisi budaya", "Menara hias dibuang ke laut di akhir acara", "Jelaskan konteks sejarahnya dengan hati-hati dan tepat"]]],
+      dahlan: [["Riwayat", ["Lahir di Yogyakarta pada 1868", "Belajar di Mekah dan menyerap gagasan pembaruan", "Mendirikan Muhammadiyah pada 1912"]], ["Kontribusi", ["Sekolah modern, layanan kesehatan, dan panti asuhan", "Pendidikan perempuan lewat Aisyiyah", "Memadukan pelajaran agama dan umum"]]],
+      hasyim: [["Riwayat", ["Lahir di Jombang pada 1871", "Mendirikan Pesantren Tebuireng (1899)", "Mendirikan Nahdlatul Ulama (1926)"]], ["Kontribusi", ["Mengembangkan pendidikan pesantren", "Menyerukan Resolusi Jihad pada Oktober 1945", "Menguatkan tradisi Islam yang menghargai budaya lokal"]]],
+      nawawi: [["Riwayat", ["Lahir di Banten pada 1813", "Menetap dan mengajar di Mekah", "Wafat pada 1897"]], ["Karya dan pengaruh", ["Tafsir Marah Labid", "Kitab-kitabnya dipelajari di banyak pesantren Nusantara", "Murid-muridnya menjadi ulama di Indonesia"]]],
+      hamka: [["Riwayat", ["Lahir di Maninjau, Sumatera Barat, 1908", "Ulama sekaligus sastrawan", "Wafat pada 1981"]], ["Karya dan peran", ["Tafsir Al-Azhar", "Novel Tenggelamnya Kapal Van Der Wijck", "Ketua MUI pertama (1975)"]]],
+      pesantren: [["Pesantren", ["Lembaga pendidikan Islam berasrama dipimpin kiai", "Contoh: Giri dan Tebuireng", "Mengajarkan kitab-kitab klasik"]], ["Madrasah", ["Sekolah agama modern awal abad ke-20", "Contoh: Adabiyah di Padang (1909)", "Memadukan ilmu agama dan umum"]], ["Organisasi Islam", ["Sarekat Islam (1912)", "Muhammadiyah (1912)", "Nahdlatul Ulama (1926)"]]],
+      multi: [["Pengertian", ["Pengakuan terhadap keragaman suku, bahasa, agama, dan adat", "Hidup berdampingan dengan saling menghormati", "Indonesia memiliki ratusan kelompok etnis"]], ["Pandangan Islam", ["QS. Al-Hujurat: 13 tentang saling mengenal (ta'aruf)", "Prinsip tasamuh dan keadilan", "Islam sebagai rahmat bagi seluruh alam"]], ["Peran generasi muda", ["Belajar dan bergaul lintas latar belakang", "Menolak ujaran kebencian di media sosial", "Terlibat dalam kegiatan sosial bersama"]]]
+    };
+
+    const R = Z.length, L = 14;
+    let muted = false, bgm = null, nt = null, ra = null;
+    let yaw = 0, pitch = 0, tgt = null, tourI = -1;
+    let opening = 0, dp = 0, gate = 0, last = -1, cur = null;
+    let sc, cam, rd, dl, rl, star, mship, harm;
+    const doors = [], hits = [], cols = [], keys = {}, pad = {};
+    const $ = s => document.querySelector(s);
+    const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* ===== KONTROL UTAMA ===== */
+    function duck(on) {
+      if (bgm) {
+        try { bgm.volume = on ? 0.12 : 0.35; } catch (e) {}
+      }
+    }
+
+    function playBgm(i) {
+      if (i >= MEDIA.bgm.length) return;
+      try {
+        bgm = new Audio(MEDIA.bgm[i]);
+        bgm.loop = true;
+        bgm.volume = 0.35;
+        bgm.muted = muted;
+        bgm.onerror = () => playBgm(i + 1);
+        bgm.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function say(t) {
+      try {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          if (muted) return;
+          const u = new SpeechSynthesisUtterance(t);
+          u.lang = 'id-ID';
+          u.onstart = () => duck(1);
+          u.onend = () => duck(0);
+          speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      const mu = $('#mu');
+      if (mu) mu.textContent = muted ? '🔇' : '🔊';
+      if (bgm) bgm.muted = muted;
+      if (muted) {
+        try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function curRoom() {
+      if (!cam) return 0;
+      return cl(Math.floor(-cam.position.z / L), 0, R - 1);
+    }
+
+    function narrate(r) {
+      clearTimeout(nt);
+      nt = setTimeout(() => {
+        if (curRoom() !== r || muted) return;
+        try { if (ra) ra.pause(); } catch (e) {}
+        try {
+          ra = new Audio(MEDIA.aud('room_' + r));
+          ra.onplay = () => duck(1);
+          ra.onended = () => duck(0);
+          ra.play().catch(() => say(Z[r].nar));
+        } catch (e) {
+          say(Z[r].nar);
+        }
+      }, 700);
+    }
+
+    function goRoom(i) {
+      if (typeof THREE !== 'undefined') {
+        tgt = new THREE.Vector3(0, 1.6, -i * L - 3);
+      }
+      pitch = 0;
+      closeOv();
+    }
+
+    function begin(isGuided) {
+      const st = $('#start');
+      if (st) st.classList.add('hide');
+      playBgm(0);
+      opening = 1;
+      setTimeout(() => {
+        gate = 1;
+        if (isGuided) tour(1);
+        else goRoom(1);
+      }, 2800);
+    }
+
+    function tour(d) {
+      if (tourI < 0) tourI = d === 0 ? 0 : cl(d, 0, R - 1);
+      else tourI = cl(tourI + d, 0, R - 1);
+      const tb = $('#tb');
+      if (tb) tb.classList.remove('hide');
+      goRoom(tourI);
+    }
+
+    function endTour() {
+      tourI = -1;
+      const tb = $('#tb');
+      if (tb) tb.classList.add('hide');
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    /* ===== PANEL INFORMASI & DOKUMENTASI ===== */
+    function show(h) {
+      const bx = $('#bx'), ov = $('#ov');
+      if (bx && ov) {
+        bx.innerHTML = h + '<p><button type="button" onclick="closeOv()">Tutup</button></p>';
+        ov.classList.remove('hide');
+      }
+    }
+
+    function closeOv() {
+      const ov = $('#ov');
+      if (ov) ov.classList.add('hide');
+      try {
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        if (window._a) window._a.pause();
+      } catch (e) {}
+      duck(0);
+    }
+
+    function listen(k, t) {
+      if (muted) return;
+      try {
+        if (ra) ra.pause();
+        if (window._a) window._a.pause();
+      } catch (e) {}
+      try {
+        const a = new Audio(MEDIA.aud(k));
+        window._a = a;
+        a.onplay = () => duck(1);
+        a.onended = () => duck(0);
+        a.play().catch(() => say(t));
+      } catch (e) {
+        say(t);
+      }
+    }
+
+    function openItem(it, z) {
+      if (!it) return;
+      if (it[3] === '__guest') return guest();
+      if (it[3] === '__cert') return cert();
+      cur = { it: it, z: z };
+      slide(0);
+    }
+
+    function slide(n) {
+      const it = cur.it, z = cur.z, k = it[0], t = it[1], l = it[2], sl = SL[k] || [], N = sl.length + 1;
+      let h, txt, cap, body, ik = k;
+      if (n === 0) {
+        h = t;
+        txt = it[3] + (DT[k] ? ' ' + DT[k] : '');
+        cap = t + ' (' + l + ')';
+        body = '<p>' + txt + '</p>';
+      } else {
+        const s = sl[n - 1];
+        h = s[0];
+        ik = k + '_' + n;
+        txt = s[1].join('. ');
+        cap = s[0] + ' – ' + t;
+        body = '<ul>' + s[1].map(p => '<li>' + p + '</li>').join('') + '</ul>';
+      }
+      const nav = N > 1 ? `<p><button type="button" onclick="slide(${n - 1})" ${n ? '' : 'disabled'}>◀</button> <b>${n + 1}/${N}</b> <button type="button" onclick="slide(${n + 1})" ${n < N - 1 ? '' : 'disabled'}>▶</button></p>` : '';
+      const activeKey = RESOLVED_IMG[ik] ? ik : k;
+      const imgUrl = MEDIA.img(ik) || MEDIA.img(k);
+      const vidUrl = MEDIA.vid(ik) || (n === 0 ? MEDIA.vid(k) : null);
+      const fbUrl = fallbackArt(h, n ? t : l, z.c);
+
+      const mediaHtml = `
+        <img id="modal-doc-img" data-key="${activeKey}" src="${imgUrl || fbUrl}" alt="${cap}" onerror="this.onerror=null;this.src='${fbUrl}';">
+        ${(vidUrl || WIKI_VIDEO_SEARCH[k]) ? `<video id="modal-doc-vid" data-key="${k}" controls preload="metadata" src="${vidUrl || ''}" style="${vidUrl ? 'display:block' : 'display:none'}" onerror="this.style.display='none'"></video>` : ''}
+        <div class="cap">${(n === 0 && /^w[1-9]$/.test(k)) ? 'Ilustrasi modern ' + t + '. Tidak ada potret sezaman yang diketahui; wajah digambarkan seniman masa kini. (Sumber: Wikipedia/Wikimedia Commons)' : 'Dokumentasi: ' + cap + ' (Sumber: Arsip Wikimedia Commons).'}</div>
+      `;
+
+      show(`<h2>${h}</h2><small>${z.n} · ${n ? t : l}</small>
+        ${mediaHtml}
+        ${body}${nav}
+        <p><button type="button" onclick="listen('${ik}',this.dataset.t)" data-t="${txt.replace(/"/g, '&quot;')}">🔊 Dengarkan</button></p>
+        <div class="src"><b>Sumber:</b> ${z.src}</div>`);
+      listen(ik, txt);
+    }
+
+    function openMap() {
+      show('<h2>Peta Museum</h2>' + Z.map((z, i) => `<button type="button" onclick="goRoom(${i})">${i + 1}. ${z.n}</button>`).join('<br>'));
+    }
+
+    function openTL() {
+      show('<h2>Timeline Islam di Indonesia</h2><div class="tl">' + TL.map(t => `<button type="button" onclick="document.getElementById('tx').textContent='${t[0]}: ${t[1].replace(/'/g, "\\'")}'">${t[0]}</button>`).join('') + '</div><p id="tx" style="font-weight:bold">Pilih tahun.</p><div class="src">Sumber: ' + S3 + '</div>');
+    }
+
+    function guest() {
+      let g = [];
+      try { g = JSON.parse(localStorage.getItem('gb') || '[]'); } catch (e) {}
+      show(`<h2>Buku Tamu Digital</h2><input id="gn" placeholder="Nama"><textarea id="gm" rows="3" placeholder="Pesan dan kesan"></textarea><button type="button" onclick="saveG()">Kirim</button>${g.map(e => `<p><b>${e[0]}</b>: ${e[1]}</p>`).join('')}<div class="cap">Pesan tersimpan di browser ini saja.</div>`);
+    }
+
+    function saveG() {
+      const n = $('#gn').value.trim() || 'Anonim', m = $('#gm').value.trim().replace(/</g, '&lt;');
+      if (!m) return;
+      let g = [];
+      try {
+        g = JSON.parse(localStorage.getItem('gb') || '[]');
+        g.unshift([n.replace(/</g, '&lt;'), m]);
+        localStorage.setItem('gb', JSON.stringify(g.slice(0, 30)));
+      } catch (e) {}
+      guest();
+    }
+
+    function cert() {
+      show(`<h2>Sertifikat Kunjungan</h2><input id="cn" placeholder="Nama kamu" oninput="document.getElementById('cnm').textContent=this.value||'…'"><div class="cert"><h2>SERTIFIKAT KUNJUNGAN</h2><p>Diberikan kepada</p><h3 id="cnm">…</h3><p>atas kunjungan ke museum virtual<br><b>Jejak Islam: Harmoni Budaya Nusantara</b></p></div><button type="button" onclick="print()">Cetak / Simpan PDF</button><p>Terima kasih telah menjadi bagian dari perjalanan Jejak Islam dan Harmoni Budaya Nusantara.</p>`);
+    }
+
+    /* ===== ENGINE 3D MUSEUM & BENTUK ARTEFAK REALISTIS ===== */
+    function init3D() {
+      if (typeof THREE === 'undefined') return;
+      sc = new THREE.Scene();
+      sc.background = new THREE.Color(0x2a1d12);
+      sc.fog = new THREE.FogExp2(0x2a1d12, 0.025);
+
+      cam = new THREE.PerspectiveCamera(70, 1, 0.1, 100);
+      cam.position.set(0, 1.6, -7);
+      cam.rotation.order = 'YXZ';
+      sc.add(cam);
+
+      rd = new THREE.WebGLRenderer({ antialias: true, canvas: $('#c') });
+      rd.toneMapping = THREE.ACESFilmicToneMapping;
+      rd.toneMappingExposure = 1.28;
+      rd.shadowMap.enabled = true;
+      rd.shadowMap.type = THREE.PCFSoftShadowMap;
+      rd.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+      function rs() {
+        rd.setSize(innerWidth, innerHeight, false);
+        cam.aspect = innerWidth / innerHeight;
+        cam.updateProjectionMatrix();
+      }
+      addEventListener('resize', rs);
+      rs();
+
+      sc.add(new THREE.HemisphereLight(0xffedd2, 0x3b2414, 0.8));
+      dl = new THREE.DirectionalLight(0xffe2b0, 0.7);
+      dl.castShadow = true;
+      dl.shadow.mapSize.set(1024, 1024);
+      const shc = dl.shadow.camera;
+      shc.left = -14; shc.right = 14; shc.top = 14; shc.bottom = -14;
+      shc.near = 1; shc.far = 40;
+      dl.shadow.bias = -0.0005;
+      sc.add(dl, dl.target);
+
+      rl = [0, 1, 2].map(() => {
+        const q = new THREE.PointLight(0xffc97a, 1.25, 16, 1.7);
+        sc.add(q);
+        return q;
+      });
+      cam.add(new THREE.PointLight(0xffe0b0, 0.45, 11));
+
+      const M = c => {
+        const g = [0xc9a24b, 0xb08d3a, 0xd9b95a].includes(c);
+        return new THREE.MeshStandardMaterial({
+          color: c,
+          roughness: g ? 0.3 : 0.76,
+          metalness: g ? 0.48 : 0.08
+        });
+      };
+      const BM = c => new THREE.MeshBasicMaterial(c);
+
+      function box(w, h, d, x, y, z, c) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+        m.position.set(x, y, z);
+        sc.add(m);
+        return m;
+      }
+
+      const TOT = R * L;
+      const FL = box(12, 0.2, TOT, 0, 0, -TOT / 2, 0x5a3c20);
+      const CE = box(12, 0.2, TOT, 0, 4, -TOT / 2, 0x7a5a30);
+      box(0.3, 4, TOT, -6, 2, -TOT / 2, 0xd9c9a3);
+      box(0.3, 4, TOT, 6, 2, -TOT / 2, 0xd9c9a3);
+      box(12, 4, 0.3, 0, 2, 0, 0xd9c9a3);
+      box(12, 4, 0.3, 0, 2, -TOT, 0xd9c9a3);
+
+      function tex(w, h, fn) {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const x = c.getContext('2d');
+        fn(x, w, h);
+        const t = new THREE.CanvasTexture(c);
+        t.anisotropy = 8;
+        t.userData = { x, w, h };
+        return t;
+      }
+
+      function sign(txt, col, w, h, px, py, pz) {
+        const t = tex(512, 128, (x, W, H) => {
+          x.fillStyle = col; x.fillRect(0, 0, W, H);
+          x.strokeStyle = '#c9a24b'; x.lineWidth = 6; x.strokeRect(4, 4, W - 8, H - 8);
+          x.fillStyle = '#f3e9d2'; x.font = 'bold 34px Georgia'; x.textAlign = 'center';
+          x.fillText(txt, W / 2, H / 2 + 12);
+        });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }));
+        m.position.set(px, py, pz);
+        sc.add(m);
+      }
+
+      function starMat(c) {
+        const t = tex(128, 128, (x, W, H) => {
+          x.fillStyle = c; x.fillRect(0, 0, W, H);
+          x.strokeStyle = 'rgba(235,200,110,.75)'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2);
+          x.save(); x.translate(64, 64);
+          for (let k = 0; k < 2; k++) { x.rotate(k * Math.PI / 4); x.strokeRect(-30, -30, 60, 60); }
+          x.restore(); x.beginPath(); x.arc(64, 64, 14, 0, 7); x.stroke();
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(4, L / 3);
+        return new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 });
+      }
+
+      Z.forEach((z, i) => {
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(12, L), starMat(z.c));
+        f.rotation.x = -Math.PI / 2;
+        f.position.set(0, 0.11, -i * L - L / 2);
+        sc.add(f);
+        if (i > 0) {
+          const zz = -i * L;
+          box(4, 4, 0.3, -4, 2, zz, 0xd9c9a3);
+          box(4, 4, 0.3, 4, 2, zz, 0xd9c9a3);
+          box(4, 1.2, 0.3, 0, 3.4, zz, 0x6b4423);
+        }
+        sign(i === 1 ? 'JEJAK ISLAM' : z.n, z.c, i ? 3.8 : 6, i ? 0.95 : 1.4, 0, i ? 3.4 : 3, -i * L + 0.2);
+      });
+
+      const wt = tex(256, 256, (x, W, H) => {
+        x.fillStyle = '#e6d6ae'; x.fillRect(0, 0, W, H);
+        x.strokeStyle = '#b8893b'; x.lineWidth = 2;
+        for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) {
+          x.save(); x.translate(a * 64 + 32, b * 66 + 34);
+          for (let k = 0; k < 4; k++) { x.rotate(Math.PI / 4); x.beginPath(); x.ellipse(0, 0, 26, 11, 0, 0, 7); x.stroke(); }
+          x.restore();
+        }
+        x.fillStyle = '#5a3c20'; x.fillRect(0, 200, W, 56);
+        x.fillStyle = '#c9a24b'; x.fillRect(0, 198, W, 4);
+        for (let a = 0; a < 8; a++) {
+          x.save(); x.translate(a * 32 + 16, 228); x.rotate(Math.PI / 4); x.fillRect(-7, -7, 14, 14); x.restore();
+        }
+      });
+      wt.wrapS = wt.wrapT = THREE.RepeatWrapping;
+      wt.repeat.set(TOT / 4, 1);
+      [-1, 1].forEach(s => {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(TOT, 4), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.85 }));
+        w.rotation.y = -s * Math.PI / 2;
+        w.position.set(s * 5.84, 2, -TOT / 2);
+        sc.add(w);
+      });
+
+      for (let z = -1.75; z > -TOT; z -= 3.5) box(12, 0.22, 0.25, 0, 3.88, z, 0x3b2714);
+      const GM = BM({ color: 0xffc060 }), BR = M(0x4a2f17);
+      Z.forEach((_, i) => [4.5, 9.5].forEach(d => [-2.6, 2.6].forEach(x => {
+        const zz = -i * L - d;
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.7), BR); c.position.set(x, 3.65, zz); sc.add(c);
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.42, 8), GM); b.position.set(x, 3.1, zz); sc.add(b);
+        const t = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.18, 8), BR); t.position.set(x, 3.4, zz); sc.add(t);
+      })));
+
+      for (let i = 1; i < R; i++) {
+        box(4.6, 0.12, 0.4, 0, 2.8, -i * L + 0.05, 0xc9a24b);
+        [-2.25, 2.25].forEach(x => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 4, 12), M(0x6b4423)); p.position.set(x, 2, -i * L + 0.2); sc.add(p);
+          [0.25, 2.7].forEach(y => {
+            const r = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.12, 12), M(0xc9a24b)); r.position.set(x, y, -i * L + 0.2); sc.add(r);
+          });
+        });
+      }
+
+      function plant(x, z) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.5, 10), M(0x8a4b25)); p.position.set(x, 0.35, z); sc.add(p);
+        for (let k = 0; k < 6; k++) {
+          const l = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.1, 5), M(k % 2 ? 0x2f7a3a : 0x3f9a4a));
+          l.position.set(x + Math.cos(k) * 0.2, 1.05, z + Math.sin(k) * 0.2);
+          l.rotation.set(Math.sin(k) * 0.5, 0, Math.cos(k) * 0.5);
+          sc.add(l);
+        }
+      }
+      [[-4.5, -1.5], [4.5, -1.5], [-4.5, -11], [4.5, -11], [-4.5, -L - 1.5], [4.5, -L - 1.5], [-4.5, -2 * L + 1.5], [4.5, -2 * L + 1.5]].forEach(a => plant(a[0], a[1]));
+
+      const pth = new THREE.Mesh(new THREE.PlaneGeometry(3, L), M(0x8a8578));
+      pth.rotation.x = -Math.PI / 2;
+      pth.position.set(0, 0.13, -L / 2);
+      sc.add(pth);
+
+      const dtx = tex(128, 256, (x, W, H) => {
+        x.fillStyle = '#6b4423'; x.fillRect(0, 0, W, H);
+        x.strokeStyle = '#4a2f17'; x.lineWidth = 3;
+        for (let a = 32; a < W; a += 32) { x.beginPath(); x.moveTo(a, 0); x.lineTo(a, H); x.stroke(); }
+        x.strokeStyle = '#c9a24b'; x.lineWidth = 6; x.strokeRect(5, 5, W - 10, H - 10);
+        x.lineWidth = 3; x.save(); x.translate(64, 128);
+        for (let k = 0; k < 2; k++) { x.rotate(k * Math.PI / 4); x.strokeRect(-30, -30, 60, 60); }
+        x.restore(); x.beginPath(); x.arc(64, 128, 12, 0, 7); x.stroke();
+      });
+
+      [-1, 1].forEach(s => {
+        const g = new THREE.Group(); g.position.set(s * 2, 0, -L + 0.05); sc.add(g);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(2, 2.8, 0.14), new THREE.MeshStandardMaterial({ map: dtx, roughness: 0.6 }));
+        m.position.set(-s, 1.4, 0); g.add(m);
+        doors.push([g, s]);
+      });
+
+      /* ===== BINGKAI KOLEKSI DI DINDING ===== */
+      Z.forEach((z, i) => {
+        const n = z.it.length, m = Math.ceil(n / 2), fw = n > 8 ? 1.85 : 2.25, fh = fw * 0.72;
+        z.it.forEach((it, k) => {
+          const side = k % 2 ? 1 : -1, zi = -i * L - 2 - (Math.floor(k / 2) + 0.5) * (L - 4) / m;
+          const g = new THREE.Group();
+          g.position.set(side * 5.78, 1.92, zi);
+          g.rotation.y = -side * Math.PI / 2;
+          sc.add(g);
+
+          const b = new THREE.Mesh(new THREE.BoxGeometry(fw + 0.16, fh + 0.16, 0.07), M(0x3b2714));
+          g.add(b);
+          const gb = new THREE.Mesh(new THREE.BoxGeometry(fw + 0.34, fh + 0.34, 0.04), M(0xc9a24b));
+          gb.position.z = -0.02;
+          g.add(gb);
+
+          // Lampu sorot lukisan
+          const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.07, 0.16), M(0xc9a24b));
+          lamp.position.set(0, fh / 2 + 0.24, 0.1);
+          g.add(lamp);
+
+          const t = tex(420, 300, (x, W, H) => { drawFrame(x, W, H, z.c, it[1], it[2], null); });
+          const p = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 }));
+          p.position.z = 0.05;
+          p.userData.it = it;
+          p.userData.z = z;
+          g.add(p);
+          hits.push(p);
+
+          const applyTextureImage = url => {
+            if (!url) return;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              drawFrame(t.userData.x, 420, 300, z.c, it[1], it[2], img);
+              t.needsUpdate = true;
+            };
+            img.src = url;
+          };
+
+          FRAME_UPDATERS[it[0]] = applyTextureImage;
+          if (RESOLVED_IMG[it[0]]) {
+            applyTextureImage(RESOLVED_IMG[it[0]]);
+          }
+
+          if (it[0] === 'wayang') {
+            const applyFrameVideo = vurl => {
+              if (!vurl) return;
+              const vid = document.createElement('video');
+              vid.src = vurl;
+              vid.crossOrigin = 'anonymous';
+              vid.loop = true;
+              vid.muted = true;
+              vid.playsInline = true;
+              vid.autoplay = true;
+              vid.addEventListener('loadeddata', () => {
+                vid.play().catch(() => {});
+                const vtex = new THREE.VideoTexture(vid);
+                vtex.minFilter = THREE.LinearFilter;
+                vtex.magFilter = THREE.LinearFilter;
+                p.material.map = vtex;
+                p.material.needsUpdate = true;
+              });
+            };
+            FRAME_VIDEO_UPDATERS[it[0]] = applyFrameVideo;
+            if (RESOLVED_VID[it[0]]) {
+              applyFrameVideo(RESOLVED_VID[it[0]]);
+            }
+          }
+        });
+      });
+
+      function drawFrame(x, W, H, c, title, sub, img) {
+        x.fillStyle = c;
+        x.fillRect(0, 0, W, H);
+        if (img && img.width > 0) {
+          const arI = img.width / img.height, arC = W / (H - 54);
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (arI > arC) { sw = img.height * arC; sx = (img.width - sw) / 2; }
+          else { sh = img.width / arC; sy = (img.height - sh) / 2; }
+          x.drawImage(img, sx, sy, sw, sh, 0, 0, W, H - 54);
+        } else {
+          const grd = x.createRadialGradient(W / 2, (H - 54) / 2, 10, W / 2, (H - 54) / 2, W * 0.6);
+          grd.addColorStop(0, 'rgba(201,162,75,0.45)');
+          grd.addColorStop(1, 'rgba(20,12,5,0.5)');
+          x.fillStyle = grd;
+          x.fillRect(0, 0, W, H - 54);
+
+          x.strokeStyle = 'rgba(232,194,122,0.75)';
+          x.lineWidth = 3;
+          x.strokeRect(14, 14, W - 28, H - 82);
+          x.save();
+          x.translate(W / 2, (H - 54) / 2 - 12);
+          for (let k = 0; k < 4; k++) {
+            x.rotate(Math.PI / 4);
+            x.strokeRect(-38, -38, 76, 76);
+          }
+          x.restore();
+          x.fillStyle = '#f3e9d2';
+          x.font = 'italic 15px Georgia';
+          x.textAlign = 'center';
+          x.fillText(sub || 'Koleksi Jejak Islam', W / 2, H - 72);
+        }
+        x.fillStyle = 'rgba(20,12,5,.9)';
+        x.fillRect(0, H - 54, W, 54);
+        x.fillStyle = '#f3e9d2';
+        x.font = 'bold 21px Georgia';
+        x.textAlign = 'center';
+        let s = title;
+        while (x.measureText(s).width > W - 20 && s.length > 3) s = s.slice(0, -2);
+        x.fillText(s === title ? s : s + '…', W / 2, H - 20);
+      }
+
+      /* ===== PROP 3D BERBENTUK JELAS & REALISTIS ===== */
+      const IT = {};
+      const wayangs = [], pots = [], gongs = [];
+      let shipG = null, LIVE = () => {};
+      Z.forEach(z => z.it.forEach(it => IT[it[0]] = [it, z]));
+      const B = (w, h, d) => new THREE.BoxGeometry(w, h, d),
+            C = (a, b, h, s) => new THREE.CylinderGeometry(a, b, h, s || 16),
+            Co = (r, h, s) => new THREE.ConeGeometry(r, h, s || 4),
+            Sp = r => new THREE.SphereGeometry(r, 16, 12);
+      const mk = (ge, c, x, y, z, p) => {
+        const m = new THREE.Mesh(ge, typeof c === 'number' ? M(c) : c);
+        m.position.set(x, y, z);
+        p.add(m);
+        return m;
+      };
+      const roof = (g, r, h, y, c) => { mk(Co(r, h), c, 0, y, 0, g).rotation.y = Math.PI / 4; };
+      function put(g, i, x, z, key, r, rot) {
+        g.position.set(x, 0, -i * L + z);
+        g.rotation.y = rot || 0;
+        sc.add(g);
+        if (key && IT[key]) g.traverse(m => {
+          if (m.isMesh) { m.userData.it = IT[key][0]; m.userData.z = IT[key][1]; hits.push(m); }
+        });
+        if (key && r > 0.5) {
+          const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, Math.min(r, 1.6), 3.6, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe3a8, transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: 2 }));
+          sp.position.set(x, 2.2, -i * L + z);
+          sc.add(sp);
+        }
+        if (r) cols.push([x, -i * L + z, r]);
+      }
+
+      const HP = Math.PI / 2;
+
+      function sail(w, h, y, z, g) {
+        const ge = new THREE.PlaneGeometry(w, h, 10, 1), pa = ge.attributes.position;
+        for (let i = 0; i < pa.count; i++) pa.setZ(i, 0.24 * (1 - Math.pow(pa.getX(i) / (w / 2), 2)));
+        ge.computeVertexNormals();
+        const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0xe8d09a, side: 2, roughness: 0.85 }));
+        m.rotation.y = HP; m.position.set(0, y, z); g.add(m);
+        for (let k = 1; k < 4; k++) mk(B(0.05, 0.04, w), 0x4a2f17, 0.12, y - h / 2 + k * h / 4, z, g);
+      }
+
+      function ship() {
+        const g = new THREE.Group();
+        mk(B(2.4, 0.25, 6.8), 0x4a2f17, 0, 0.12, 0, g);
+        const sp = new THREE.Shape();
+        sp.moveTo(-3.0, 1.3); sp.quadraticCurveTo(-2.5, 0.15, -1, 0);
+        sp.lineTo(1.6, 0); sp.quadraticCurveTo(2.8, 0.1, 3.2, 1.7); sp.lineTo(-3.0, 1.3);
+        const hg = new THREE.ExtrudeGeometry(sp, { depth: 1.7, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.09, bevelSegments: 2, curveSegments: 12 });
+        hg.translate(0, 0, -0.85);
+        const h = new THREE.Mesh(hg, M(0x7a4a22));
+        h.rotation.y = HP; h.position.y = 0.28; g.add(h);
+        mk(B(1.4, 0.85, 1.5), 0x9a6a32, 0, 1.9, 2.0, g);
+        mk(Co(1.2, 0.55, 4), 0x5a3c20, 0, 2.6, 2.0, g).rotation.y = Math.PI / 4;
+        [-0.71, 0.71].forEach(x => mk(B(0.03, 0.28, 0.38), 0x222222, x, 1.95, 2.0, g));
+        mk(C(0.07, 0.09, 2.2, 10), 0x3b2714, 0, 2.6, -0.3, g);
+        mk(C(0.06, 0.08, 1.9, 10), 0x3b2714, 0, 2.45, -1.85, g);
+        sail(1.75, 1.6, 2.7, -0.3, g);
+        sail(1.3, 1.3, 2.6, -1.85, g);
+        mk(new THREE.PlaneGeometry(0.45, 0.28), BM({ color: 0xb22222, side: 2 }), 0, 3.65, -0.5, g).rotation.y = HP;
+        mk(Co(0.14, 0.45, 6), 0xc9a24b, 0, 2.15, -3.2, g).rotation.x = -1.2;
+        mk(B(0.1, 0.95, 0.55), 0x4a2f17, 0, 1.1, 3.25, g);
+        return g;
+      }
+
+      function rempah() {
+        const g = new THREE.Group();
+        mk(B(1.8, 0.14, 1.8), 0x4a2f17, 0, 0.07, 0, g);
+        [[-0.45, -0.42, 0x5a2f1b], [0.45, -0.42, 0xa0794a], [-0.45, 0.45, 0x8a1f1f], [0.45, 0.45, 0xc9a24b]].forEach(a => {
+          mk(C(0.34, 0.38, 0.58, 16), 0xd8c49a, a[0], 0.42, a[1], g);
+          mk(Co(0.32, 0.34, 12), a[2], a[0], 0.88, a[1], g);
+        });
+        return g;
+      }
+
+      function nisan() {
+        const g = new THREE.Group();
+        mk(B(1.3, 0.2, 0.9), 0x666666, 0, 0.1, 0, g);
+        mk(B(1.0, 0.16, 0.65), 0x888882, 0, 0.28, 0, g);
+        mk(B(0.52, 0.9, 0.18), 0xa8a8a0, 0, 0.8, 0, g);
+        mk(C(0.26, 0.26, 0.18, 20), 0xa8a8a0, 0, 1.25, 0, g).rotation.x = Math.PI / 2;
+        mk(Co(0.14, 0.25, 6), 0xc9a24b, 0, 1.6, 0, g);
+        return g;
+      }
+
+      function istana() {
+        const g = new THREE.Group();
+        mk(B(3.2, 0.35, 3.2), 0x4a2f17, 0, 0.18, 0, g);
+        mk(B(2.6, 0.16, 2.6), 0xc9a24b, 0, 0.44, 0, g);
+        [[-1.05, -1.05], [1.05, -1.05], [-1.05, 1.05], [1.05, 1.05], [0, -1.05], [0, 1.05]].forEach(a => mk(C(0.1, 0.1, 1.35, 12), 0x8a5a2b, a[0], 1.2, a[1], g));
+        roof(g, 2.1, 0.9, 2.3, 0x5a3c20);
+        roof(g, 1.25, 0.7, 3.1, 0x6b4423);
+        mk(Co(0.12, 0.4, 6), 0xc9a24b, 0, 3.62, 0, g);
+        return g;
+      }
+
+      function masjid() {
+        const g = new THREE.Group();
+        mk(B(3.5, 0.2, 3.5), 0x777777, 0, 0.1, 0, g);
+        mk(B(3.1, 0.2, 3.1), 0x8a8578, 0, 0.3, 0, g);
+        mk(B(2.2, 1.15, 2.0), 0xd9c9a3, 0, 0.98, -0.3, g);
+        mk(B(0.55, 0.85, 0.06), 0x2a1a0e, 0, 0.88, 0.72, g);
+        [-0.72, 0.72].forEach(x => mk(B(0.32, 0.45, 0.06), 0x2a1a0e, x, 1.08, 0.72, g));
+        [-1.05, 1.05].forEach(x => mk(C(0.08, 0.08, 0.95, 10), 0x6b4423, x, 0.88, 1.28, g));
+        mk(B(2.5, 0.08, 1.15), 0x5a3c20, 0, 1.42, 1.18, g).rotation.x = 0.2;
+        [[1.95, 0.78, 1.92], [1.45, 0.68, 2.6], [0.88, 0.58, 3.18]].forEach(a => mk(Co(a[0], a[1], 4), 0x5a3c20, 0, a[2], -0.3, g).rotation.y = Math.PI / 4);
+        mk(Sp(0.11), 0xc9a24b, 0, 3.52, -0.3, g);
+        mk(Co(0.06, 0.32, 6), 0xc9a24b, 0, 3.74, -0.3, g);
+        return g;
+      }
+
+      function kudus() {
+        const g = new THREE.Group(), br = 0xa0522d, dk = 0x7a3b1d;
+        mk(B(2.7, 0.2, 2.7), 0x777777, 0, 0.1, 0, g);
+        mk(B(2.3, 0.15, 2.3), 0x8a8578, 0, 0.28, 0, g);
+        mk(B(1.55, 1.2, 1.55), br, 0, 0.95, 0, g);
+        mk(B(1.68, 0.12, 1.68), dk, 0, 1.6, 0, g);
+        mk(B(0.42, 0.75, 0.06), 0x2a1a0e, 0, 0.72, 0.78, g);
+        mk(B(0.6, 0.09, 0.09), dk, 0, 1.12, 0.8, g);
+        [-0.58, 0.58].forEach(x => mk(B(0.14, 1.2, 0.14), dk, x, 0.95, 0.8, g));
+        mk(B(1.2, 0.9, 1.2), br, 0, 2.1, 0, g);
+        mk(B(1.32, 0.11, 1.32), dk, 0, 2.6, 0, g);
+        mk(B(0.92, 0.62, 0.92), br, 0, 2.95, 0, g);
+        [-0.42, 0.42].forEach(x => [-0.42, 0.42].forEach(z => mk(C(0.05, 0.05, 0.62, 8), 0x4a2f17, x, 2.95, z, g)));
+        mk(Co(0.78, 0.48, 4), 0x5a3c20, 0, 3.52, 0, g).rotation.y = Math.PI / 4;
+        mk(Co(0.06, 0.18, 6), 0xc9a24b, 0, 3.82, 0, g);
+        return g;
+      }
+
+      function wTex(k) {
+        return tex(128, 256, (x, W, H) => {
+          x.fillStyle = '#1a1208';
+          if (k) {
+            x.beginPath(); x.moveTo(64, 4); x.quadraticCurveTo(122, 120, 104, 250);
+            x.lineTo(24, 250); x.quadraticCurveTo(6, 120, 64, 4); x.fill();
+            x.strokeStyle = '#ffe6a8'; x.lineWidth = 4;
+            x.beginPath(); x.moveTo(64, 40); x.lineTo(64, 230); x.stroke();
+            return;
+          }
+          x.beginPath(); x.arc(64, 50, 18, 0, 7); x.fill();
+          x.fillRect(44, 24, 40, 10);
+          x.beginPath(); x.moveTo(44, 70); x.lineTo(84, 70); x.lineTo(98, 170); x.lineTo(30, 170); x.fill();
+          x.lineWidth = 8; x.strokeStyle = '#1a1208';
+          x.beginPath(); x.moveTo(44, 76); x.lineTo(14, 140); x.moveTo(84, 76); x.lineTo(114, 110); x.stroke();
+          x.fillRect(44, 170, 16, 76); x.fillRect(68, 170, 16, 76);
+        });
+      }
+
+      function panggung() {
+        const g = new THREE.Group();
+        mk(B(3.5, 0.3, 1.6), 0x4a2f17, 0, 0.15, 0, g);
+        mk(C(0.14, 0.14, 3.2, 12), 0x3b2714, 0, 0.42, 0.25, g).rotation.z = HP;
+        [-1.65, 1.65].forEach(a => mk(C(0.06, 0.06, 2.6, 10), 0x6b4423, a, 1.6, 0, g));
+        mk(B(3.5, 0.12, 0.12), 0x6b4423, 0, 2.9, 0, g);
+        mk(new THREE.PlaneGeometry(3.1, 2.2), BM({ color: 0xffe6a8 }), 0, 1.8, 0, g);
+        [[-0.95, 0], [0.95, 0], [0, 1]].forEach((a, i) => { const pm = mk(new THREE.PlaneGeometry(0.72, 1.45), BM({ map: wTex(a[1]), transparent: true }), a[0], 1.6, 0.08, g); wayangs.push([pm, i, a[0]]); });
+        return g;
+      }
+
+      function gamelan() {
+        const g = new THREE.Group();
+        mk(B(2.7, 0.22, 0.95), 0x6b2a18, 0, 0.55, 0, g);
+        [[-1.25, -0.38], [1.25, -0.38], [-1.25, 0.38], [1.25, 0.38]].forEach(a => mk(C(0.06, 0.06, 0.45, 10), 0x4a2f17, a[0], 0.25, a[1], g));
+        for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) {
+          pots.push(mk(C(0.17, 0.19, 0.13, 16), 0xb08d3a, -1 + k * 0.5, 0.72, -0.2 + r * 0.4, g));
+          mk(Sp(0.055), 0xd9b95a, -1 + k * 0.5, 0.81, -0.2 + r * 0.4, g);
+        }
+        [-0.85, 0.85].forEach(a => mk(B(0.11, 1.8, 0.11), 0x4a2f17, a, 0.9, -1.0, g));
+        mk(B(1.9, 0.12, 0.12), 0x4a2f17, 0, 1.8, -1.0, g);
+        { const gg = mk(C(0.54, 0.54, 0.08, 28), 0xb08d3a, 0, 1.15, -1.0, g); gg.rotation.x = Math.PI / 2; gongs.push(gg); }
+        mk(Sp(0.12), 0xd9b95a, 0, 1.15, -0.94, g);
+        return g;
+      }
+
+      function bTex(a, b) {
+        return tex(128, 256, (x, W, H) => {
+          x.fillStyle = a; x.fillRect(0, 0, W, H);
+          x.strokeStyle = b; x.lineWidth = 3;
+          for (let y = -128; y < 256; y += 28) {
+            x.beginPath();
+            for (let u = 0; u <= 128; u += 8) x.lineTo(u, y + u * 0.6 + Math.sin(u / 9) * 8);
+            x.stroke();
+          }
+          x.fillStyle = b;
+          for (let y = 20; y < 256; y += 48) for (let u = 20; u < 128; u += 44) {
+            x.beginPath(); x.arc(u, y, 5, 0, 7); x.fill();
+          }
+        });
+      }
+
+      function batikRack() {
+        const g = new THREE.Group();
+        [-1.6, 1.6].forEach(a => mk(C(0.05, 0.05, 2.4, 10), 0x4a2f17, a, 1.2, 0, g));
+        mk(B(3.35, 0.07, 0.07), 0xc9a24b, 0, 2.32, 0, g);
+        [['#6b4423', '#e0b46a', -1], ['#1c2b57', '#e8dcc0', 0], ['#7a1f2a', '#e8c27a', 1]].forEach(a => mk(new THREE.PlaneGeometry(0.95, 1.9), new THREE.MeshStandardMaterial({ map: bTex(a[0], a[1]), side: 2, roughness: 0.85 }), a[2] * 1.05, 1.3, 0, g));
+        return g;
+      }
+
+      function kalig() {
+        const g = new THREE.Group();
+        [-0.95, 0.95].forEach(a => mk(B(0.11, 1.25, 0.11), 0x4a2f17, a, 0.62, 0, g));
+        mk(B(2.45, 1.45, 0.11), 0x4a2f17, 0, 1.62, 0, g);
+        const t = tex(512, 280, (x, W, H) => {
+          x.fillStyle = '#1f4d2b'; x.fillRect(0, 0, W, H);
+          x.strokeStyle = '#c9a24b'; x.lineWidth = 8; x.strokeRect(8, 8, W - 16, H - 16);
+          x.fillStyle = '#e8c27a'; x.font = 'bold 52px serif'; x.textAlign = 'center'; x.direction = 'rtl';
+          x.fillText('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', W / 2, H / 2 + 10);
+          x.font = '18px Georgia'; x.direction = 'ltr';
+          x.fillText('Basmalah – Kaligrafi Nusantara', W / 2, H - 30);
+        });
+        mk(new THREE.PlaneGeometry(2.25, 1.25), BM({ map: t }), 0, 1.62, 0.06, g);
+        return g;
+      }
+
+      function tabuik() {
+        const g = new THREE.Group(); let y = 0.3;
+        mk(B(1.6, 0.3, 1.6), 0x4a2f17, 0, 0.15, 0, g);
+        [[1.25, 0.6, 0xb22222], [1.05, 0.7, 0xc9a24b], [0.85, 0.7, 0x1f4d2b], [0.65, 0.6, 0xb22222]].forEach(a => {
+          mk(B(a[0], a[1], a[0]), a[2], 0, y + a[1] / 2, 0, g);
+          mk(B(a[0] + 0.22, 0.08, a[0] + 0.22), 0xc9a24b, 0, y + a[1], 0, g);
+          y += a[1] + 0.08;
+        });
+        mk(Co(0.42, 0.55, 4), 0xc9a24b, 0, y + 0.28, 0, g);
+        return g;
+      }
+
+      function bust(name, hat, col) {
+        const g = new THREE.Group();
+        mk(C(0.36, 0.42, 1.0, 16), 0xd9c9a3, 0, 0.5, 0, g);
+        mk(C(0.28, 0.34, 0.6, 14), col, 0, 1.3, 0, g);
+        mk(Sp(0.21), 0xe0b48a, 0, 1.75, 0, g);
+        if (hat) mk(C(0.18, 0.2, 0.17, 14), 0x111111, 0, 1.97, 0, g);
+        else mk(Sp(0.24), 0xf3e9d2, 0, 1.88, 0, g).scale.y = 0.6;
+        const p = tex(256, 64, (x, W, H) => {
+          x.fillStyle = '#c9a24b'; x.fillRect(0, 0, W, H);
+          x.fillStyle = '#3b2714'; x.font = 'bold 24px Georgia'; x.textAlign = 'center';
+          x.fillText(name, W / 2, 40);
+        });
+        mk(new THREE.PlaneGeometry(0.64, 0.16), BM({ map: p }), 0, 0.7, 0.43, g);
+        return g;
+      }
+
+      harm = new THREE.Group();
+      mk(Sp(0.32), BM({ color: 0xffc94a }), 0, 1.7, 0, harm);
+      for (let k = 0; k < 8; k++) {
+        const a = k / 8 * 6.283;
+        mk(Sp(0.17), BM({ color: new THREE.Color().setHSL(k / 8, 0.65, 0.55) }), Math.cos(a) * 1.15, 1.7 + Math.sin(a * 2) * 0.2, Math.sin(a) * 1.15, harm);
+      }
+      [0, 1].forEach(q => {
+        mk(new THREE.TorusGeometry(1.15, 0.03, 8, 40), 0xc9a24b, 0, 1.7, 0, harm).rotation.x = Math.PI / 2 + q * 0.4;
+      });
+
+      function rehal() {
+        const g = new THREE.Group();
+        [0.55, -0.55].forEach(a => { mk(B(0.09, 1.15, 0.55), 0x6b4423, 0, 0.55, 0, g).rotation.z = a; });
+        mk(B(0.95, 0.09, 0.65), 0x8a5a2b, 0, 0.96, 0, g).rotation.x = -0.4;
+        mk(B(0.84, 0.07, 0.54), 0xf3e9d2, 0, 1.03, 0.02, g).rotation.x = -0.4;
+        return g;
+      }
+
+      function podium() {
+        const g = new THREE.Group();
+        mk(C(0.36, 0.44, 1.1, 14), 0x6b4423, 0, 0.55, 0, g);
+        mk(B(0.85, 0.07, 0.6), 0xc9a24b, 0, 1.15, 0, g).rotation.x = -0.4;
+        mk(B(0.75, 0.05, 0.5), 0xf3e9d2, 0, 1.19, 0, g).rotation.x = -0.4;
+        return g;
+      }
+
+      function resepsionis() {
+        const g = new THREE.Group();
+        mk(B(2.7, 1.0, 0.85), 0x6b4423, 0, 0.5, 0, g);
+        mk(B(2.9, 0.09, 1.05), 0xc9a24b, 0, 1.04, 0, g);
+        const p = new THREE.Group(); p.position.set(0, 0, -0.9); g.add(p);
+        mk(C(0.18, 0.3, 1.0, 14), 0x7a3b1d, 0, 0.5, 0, p);
+        mk(C(0.2, 0.18, 0.45, 14), 0xf3e9d2, 0, 1.22, 0, p);
+        mk(Sp(0.19), 0x1f4d2b, 0, 1.62, -0.02, p).scale.y = 1.1;
+        mk(Sp(0.12), 0xe0b48a, 0, 1.6, 0.1, p);
+        return g;
+      }
+
+      function kiosk() {
+        const g = new THREE.Group();
+        mk(C(0.22, 0.32, 1.1, 12), 0x4a2f17, 0, 0.55, 0, g);
+        mk(B(1.05, 0.68, 0.07), 0x2a7a6a, 0, 1.32, 0.02, g).rotation.x = -0.5;
+        return g;
+      }
+
+      function petaLantai(i) {
+        const IS = [
+          ['kenduri', -4, -3, 2.2, 0.6, 0.7, 'Sumatra'],
+          ['sekaten', -1, -9, 3.2, 0.55, 0, 'Jawa'],
+          ['k_banjar', -0.8, -5.7, 1.3, 1.1, 0, 'Kalimantan'],
+          ['k_gowa', 2.2, -6, 0.55, 1.2, 0.5, 'Sulawesi'],
+          ['k_ternate', 3.4, -4.2, 0.4, 0.6, 0, 'Maluku'],
+          ['topat', 1.4, -9.7, 0.3, 0.3, 0, 'Lombok'],
+          [null, 4.2, -8.5, 1, 0.7, 0, 'Papua']
+        ];
+        const sea = new THREE.Mesh(new THREE.PlaneGeometry(10, 9), new THREE.MeshStandardMaterial({ color: 0x1d5c7a, roughness: 0.3, metalness: 0.2 }));
+        sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.14, -i * L - 7); sc.add(sea);
+        IS.forEach(a => {
+          const g = new THREE.Group();
+          mk(C(1, 1, 0.2, 20), 0x4f8a3a, 0, 0.1, 0, g).scale.set(a[3], 1, a[4]);
+          const t = tex(256, 64, (x, W, H) => {
+            x.fillStyle = '#fff'; x.font = 'bold 28px Georgia'; x.textAlign = 'center';
+            x.fillText(a[6], W / 2, 40);
+          });
+          const l = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), BM({ map: t, transparent: true }));
+          l.rotation.x = -Math.PI / 2; l.position.set(0, 0.22, a[4] + 0.3); g.add(l);
+          put(g, i, a[1], a[2], a[0], 0, a[5]);
+        });
+      }
+
+      function kolam(i) {
+        const g = new THREE.Group();
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 3.2), new THREE.MeshStandardMaterial({ color: 0x2a6a8a, transparent: true, opacity: 0.85, roughness: 0.15, metalness: 0.3 }));
+        p.rotation.x = -Math.PI / 2; p.position.y = 0.15; g.add(p);
+        [[-0.9, 0.5], [0.8, -0.4], [0, -0.9], [1.4, 0.8]].forEach(a => mk(Co(0.18, 0.12, 6), 0xe88aa8, a[0], 0.2, a[1], g));
+        put(g, i, 0, -7, 'refleksi');
+        [-3.6, 3.6].forEach(x => mk(B(0.6, 0.45, 2), 0x6b4423, x, 0.22, -7 - i * L, sc));
+      }
+
+      function vase(c, h) {
+        const pts = [[0, 0], [0.22, 0], [0.3, 0.12], [0.34, 0.3], [0.26, 0.5], [0.14, 0.62], [0.16, 0.72], [0.22, 0.8]].map(a => new THREE.Vector2(a[0] * h, a[1] * h));
+        return new THREE.Mesh(new THREE.LatheGeometry(pts, 18), new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.1, side: 2 }));
+      }
+
+      function guci() {
+        const g = new THREE.Group();
+        mk(B(1.9, 0.2, 0.8), 0x4a2f17, 0, 0.1, 0, g);
+        [[-0.6, 0x2a5a8a, 1.1], [0, 0xd9c9a3, 0.8], [0.6, 0x8a2a2a, 1.0]].forEach(a => {
+          const v = vase(a[1], a[2]);
+          v.position.set(a[0], 0.2, 0);
+          g.add(v);
+        });
+        return g;
+      }
+
+      function crates() {
+        const g = new THREE.Group();
+        [[0, 0, 0.9], [0.95, 0, 0.7], [0.2, 0.9, 0.7]].forEach((a, i) => {
+          mk(B(a[2], a[2] * 0.8, a[2]), 0x8a5a2b, a[0], i === 2 ? 0.9 + 0.28 : a[2] * 0.4, 0, g);
+        });
+        return g;
+      }
+
+      function mimbar() {
+        const g = new THREE.Group(), w = 0x6b4423, gd = 0xc9a24b;
+        mk(B(1.4, 0.15, 2.2), 0x4a2f17, 0, 0.08, 0, g);
+        for (let k = 0; k < 4; k++) mk(B(1.1, 0.25, 0.45), w, 0, 0.3 + k * 0.25, 0.85 - k * 0.4, g);
+        [-0.62, 0.62].forEach(x => mk(B(0.1, 1.5, 2), w, x, 0.95, -0.1, g));
+        mk(B(1.1, 1.7, 0.1), w, 0, 1.2, -1, g);
+        [-0.55, 0.55].forEach(x => mk(C(0.06, 0.06, 1.2, 10), gd, x, 2.15, -0.8, g));
+        roof(g, 1.0, 0.7, 3.1, 0x5a3c20);
+        mk(Co(0.06, 0.3, 6), gd, 0, 3.6, -0.8, g);
+        return g;
+      }
+
+      function singgasana() {
+        const g = new THREE.Group();
+        mk(B(2, 0.3, 2), 0x4a2f17, 0, 0.15, 0, g);
+        mk(B(1.6, 0.2, 1.6), 0x7a1f2a, 0, 0.4, 0, g);
+        mk(B(1, 0.5, 1), 0x8a5a2b, 0, 0.75, 0.1, g);
+        mk(B(1, 0.15, 1), 0x7a1f2a, 0, 1.05, 0.1, g);
+        mk(B(1, 1.4, 0.15), 0x8a5a2b, 0, 1.8, -0.4, g);
+        mk(Co(0.5, 0.6, 4), 0xc9a24b, 0, 2.8, -0.4, g).rotation.y = Math.PI / 4;
+        [-0.55, 0.55].forEach(x => mk(B(0.12, 0.6, 0.9), 0x8a5a2b, x, 1.3, 0.05, g));
+        [-1.4, 1.4].forEach(x => {
+          mk(C(0.03, 0.03, 2.6, 8), 0x4a2f17, x, 1.3, 0, g);
+          mk(Co(0.7, 0.4, 16), 0xc9a24b, x, 2.7, 0, g);
+        });
+        return g;
+      }
+
+      function meriam() {
+        const g = new THREE.Group();
+        mk(B(0.8, 0.15, 1.8), 0x4a2f17, 0, 0.5, 0, g);
+        [-0.5, 0.5].forEach(x => mk(C(0.4, 0.4, 0.1, 16), 0x4a2f17, x, 0.4, 0.2, g).rotation.z = HP);
+        mk(C(0.16, 0.22, 2, 14), 0x333333, 0, 0.85, -0.1, g).rotation.x = HP + 0.12;
+        return g;
+      }
+
+      function warak() {
+        const g = new THREE.Group();
+        mk(B(1.4, 0.7, 0.6), 0xe8b04a, 0, 1, 0, g);
+        [[-0.55, -0.2], [0.55, -0.2], [-0.55, 0.2], [0.55, 0.2]].forEach(a => mk(C(0.07, 0.07, 0.7, 10), 0x4a2f17, a[0], 0.35, a[1], g));
+        mk(B(0.3, 0.8, 0.3), 0xb22222, -0.8, 1.4, 0, g);
+        mk(B(0.55, 0.4, 0.4), 0xc9a24b, -1, 1.9, 0, g);
+        mk(Co(0.2, 0.5, 5), 0x1f4d2b, 0.8, 1.2, 0, g).rotation.z = -1.2;
+        for (let k = 0; k < 5; k++) mk(Sp(0.1), 0xf3e9d2, -0.5 + k * 0.25, 1.45, 0, g);
+        return g;
+      }
+
+      function bentar() {
+        const g = new THREE.Group();
+        [1.8, 1.6, 1.4, 1.2, 1, 0.8].forEach((w, i) => mk(B(w, 0.5, w), i % 2 ? 0x8a3b22 : 0x9a4a2a, 0, 0.25 + i * 0.5, 0, g));
+        mk(Co(0.3, 0.4, 4), 0x5a3c20, 0, 3.2, 0, g);
+        return g;
+      }
+
+      function orang(c, hat) {
+        const g = new THREE.Group();
+        mk(C(0.2, 0.3, 1.1, 12), c, 0, 0.55, 0, g);
+        mk(C(0.22, 0.2, 0.5, 12), c, 0, 1.35, 0, g);
+        mk(Sp(0.17), 0xe0b48a, 0, 1.78, 0, g);
+        if (hat === 'peci') mk(C(0.15, 0.17, 0.14, 12), 0x111111, 0, 1.97, 0, g);
+        else if (hat === 'hijab') mk(Sp(0.2), 0xe8dcc0, 0, 1.78, -0.03, g).scale.y = 1.05;
+        else if (hat === 'udeng') mk(C(0.18, 0.16, 0.12, 12), 0x1c2b57, 0, 1.96, 0, g);
+        else mk(Sp(0.19), 0xf3e9d2, 0, 1.9, 0, g).scale.y = 0.55;
+        return g;
+      }
+
+      function tableMap() {
+        const g = new THREE.Group();
+        [-1, 1].forEach(a => [-1, 1].forEach(b => mk(C(0.06, 0.06, 0.8, 8), 0x4a2f17, a * 1.05, 0.4, b * 0.65, g)));
+        mk(B(2.4, 0.12, 1.5), 0x6b4423, 0, 0.82, 0, g);
+        mk(B(2.2, 0.04, 1.3), 0x1d5c7a, 0, 0.9, 0, g);
+        [[-0.8, 0.4, 0.3, 'Arab'], [-0.2, -0.3, 0.3, 'India'], [0.55, 0.3, 0.22, 'Sumatra'], [0.9, -0.3, 0.25, 'Jawa']].forEach(a => {
+          mk(C(1, 1, 0.05, 16), 0x4f8a3a, a[0], 0.93, a[1], g).scale.set(a[2], 1, a[2]);
+          const t = tex(128, 32, (x, W, H) => {
+            x.fillStyle = '#fff'; x.font = 'bold 22px Georgia'; x.textAlign = 'center';
+            x.fillText(a[3], W / 2, 24);
+          });
+          const l = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.12), BM({ map: t, transparent: true }));
+          l.rotation.x = -HP; l.position.set(a[0], 0.97, a[1] + 0.3); g.add(l);
+        });
+        mship = new THREE.Group();
+        mk(B(0.12, 0.04, 0.3), 0x8a5a2b, 0, 0, 0, mship);
+        mk(Co(0.06, 0.12, 4), 0x8a5a2b, 0, 0, -0.2, mship).rotation.x = -HP;
+        mk(B(0.02, 0.22, 0.16), 0xe8dcc0, 0, 0.13, 0, mship);
+        g.add(mship);
+        return g;
+      }
+
+      put(resepsionis(), 1, -3.4, -5, 'nara', 1.4, HP);
+      put(kiosk(), 1, 3.4, -5, 'peta', 0.5, -HP);
+      shipG = ship();
+      put(shipG, 2, -3.4, -6.5, 'jung', 0, 0);
+      [-4.3, -6.5, -8.7].forEach(z => cols.push([-3.4, -2 * L + z, 1.1]));
+      put(rempah(), 2, 3.3, -4, 'jung', 1);
+      put(nisan(), 2, 3.3, -9.5, 'pasai', 0.8, -HP);
+      put(istana(), 3, -3.3, -6, 'k_mataram', 1.7, HP);
+      put(masjid(), 3, 3.3, -6, 'k_demak', 1.7, -HP);
+      put(masjid(), 4, -3.3, -4, 'tajug', 1.7, HP);
+      put(panggung(), 4, 3.3, -4.5, 'wayang', 1.3, -HP);
+      put(gamelan(), 4, -3.3, -10.5, 'w3', 1.5, HP);
+      put(podium(), 4, 3.3, -10.5, 'pesantren', 0.6, -HP);
+      put(kudus(), 5, -3.3, -5.5, 'kudus', 1.5, HP);
+      put(batikRack(), 5, 3.3, -4.5, 'batik', 1.8, -HP);
+      put(kalig(), 5, 3.3, -10, 'kaligrafi', 1.3, -HP);
+      petaLantai(6);
+      put(tabuik(), 6, -3.9, -12.3, 'tabuik', 1);
+      put(bust('KH Ahmad Dahlan', 0, 0x2a3a5a), 7, -3.2, -4, 'dahlan', 0.6, HP);
+      put(bust('KH Hasyim Asy\'ari', 0, 0x2a3a5a), 7, 3.2, -4, 'hasyim', 0.6, -HP);
+      put(bust('Syekh Nawawi', 0, 0x3a3a3a), 7, -3.2, -10, 'nawawi', 0.6, HP);
+      put(bust('Buya Hamka', 1, 0x3a2a1a), 7, 3.2, -10, 'hamka', 0.6, -HP);
+      put(harm, 8, 0, -7, 'multi', 1.2);
+      put(rehal(), 9, -3.3, -5, 'tasamuh', 0.8, HP);
+      put(rehal(), 9, 3.3, -9, 'ukhuwah', 0.8, -HP);
+      kolam(10);
+      put(podium(), 11, -3.2, -5, 'sert', 0.6, HP);
+      put(podium(), 11, 3.2, -5, 'buku', 0.6, -HP);
+
+      const ch = new THREE.Group();
+      mk(new THREE.TorusGeometry(1.2, 0.06, 8, 32), 0xc9a24b, 0, 0, 0, ch).rotation.x = Math.PI / 2;
+      for (let k = 0; k < 8; k++) {
+        const a = k / 8 * 6.283;
+        mk(Sp(0.12), BM({ color: 0xffd27a }), Math.cos(a) * 1.2, -0.15, Math.sin(a) * 1.2, ch);
+      }
+      ch.position.set(0, 3.3, -L - 7);
+      sc.add(ch);
+
+      const stS = new THREE.Shape();
+      for (let k = 0; k < 16; k++) {
+        const a = k / 16 * 6.283, q = k % 2 ? 0.55 : 1;
+        stS[k ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q);
+      }
+      star = new THREE.Mesh(new THREE.ExtrudeGeometry(stS, { depth: 0.15, bevelEnabled: false }), BM({ color: 0xffc94a }));
+      star.rotation.x = HP;
+      star.position.set(0, 3.1, -9 * L - 7);
+      sc.add(star);
+
+      const carp = tex(128, 256, (x, W, H) => {
+        x.fillStyle = '#6b1f2a'; x.fillRect(0, 0, W, H);
+        x.strokeStyle = '#c9a24b'; x.lineWidth = 6; x.strokeRect(6, -4, W - 12, H + 8);
+        x.lineWidth = 2; x.strokeRect(18, -4, W - 36, H + 8);
+        for (let y = 0; y < H; y += 64) {
+          x.fillStyle = '#c9a24b'; x.save(); x.translate(64, y + 32); x.rotate(Math.PI / 4); x.fillRect(-14, -14, 28, 28); x.restore();
+          x.strokeStyle = '#e8c27a'; x.beginPath(); x.arc(64, y + 32, 24, 0, 7); x.stroke();
+        }
+      });
+      carp.wrapS = carp.wrapT = THREE.RepeatWrapping;
+      carp.repeat.set(1, TOT / 4);
+      const cp = new THREE.Mesh(new THREE.PlaneGeometry(2.6, TOT), new THREE.MeshStandardMaterial({ map: carp, roughness: 0.95 }));
+      cp.rotation.x = -HP; cp.position.set(0, 0.125, -TOT / 2); sc.add(cp);
+
+      Z.forEach((z, i) => {
+        if (!i) return;
+        [-1, 1].forEach(s => {
+          const t = tex(128, 320, (x, W, H) => {
+            x.fillStyle = z.c; x.fillRect(0, 0, W, H);
+            x.strokeStyle = '#c9a24b'; x.lineWidth = 6; x.strokeRect(6, 6, W - 12, H - 12);
+            x.fillStyle = '#c9a24b'; x.save(); x.translate(64, 110);
+            for (let k = 0; k < 2; k++) { x.rotate(k * Math.PI / 4); x.fillRect(-28, -28, 56, 56); }
+            x.restore(); x.fillStyle = z.c; x.beginPath(); x.arc(64, 110, 16, 0, 7); x.fill();
+            x.fillStyle = '#f3e9d2'; x.font = 'bold 22px Georgia'; x.textAlign = 'center';
+            x.fillText(i >= 2 && i <= 10 ? 'ZONA ' + (i + 1) : '', 64, 210);
+            x.font = '16px Georgia'; x.fillText('JEJAK ISLAM', 64, 250);
+          });
+          const b = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 2), new THREE.MeshStandardMaterial({ map: t, side: 2, roughness: 0.9 }));
+          b.position.set(s * 3.9, 2.6, -i * L - 0.7);
+          sc.add(b);
+          mk(B(0.9, 0.05, 0.05), 0xc9a24b, s * 3.9, 3.62, -i * L - 0.7, sc);
+        });
+      });
+
+      const LG = BM({ color: 0xffd27a });
+      for (let i = 0; i < R; i++) {
+        [-1, 1].forEach(s => [-1.2, -12.8].forEach(z => {
+          const g = new THREE.Group();
+          mk(C(0.12, 0.18, 0.12, 12), 0x4a2f17, 0, 0.06, 0, g);
+          mk(C(0.03, 0.03, 1.6, 8), 0x4a2f17, 0, 0.9, 0, g);
+          mk(C(0.15, 0.2, 0.4, 10), LG, 0, 1.9, 0, g);
+          mk(Co(0.22, 0.2, 10), 0x4a2f17, 0, 2.2, 0, g);
+          g.position.set(s * 5.1, 0, -i * L + z);
+          sc.add(g);
+        }));
+      }
+      [3, 7, 8, 9, 10, 11].forEach(i => [-4.3, 4.3].forEach(x => plant(x, -i * L - 12.1)));
+
+      put(tableMap(), 2, 3.3, -7, 'jung', 0.9, 0);
+      put(guci(), 2, 3.3, -1.9, null, 0.8, 0);
+      put(crates(), 2, -3.6, -12.4, 'jalur', 0.9, 0);
+      put(singgasana(), 3, -3.3, -10.5, 'k_mataram', 1.3, HP);
+      put(meriam(), 3, 3.3, -10.8, null, 0.9, -HP);
+      put(guci(), 3, 3.3, -1.9, null, 0.8, 0);
+      put(mimbar(), 5, -3.3, -10.5, 'kaligrafi', 1.2, HP);
+      put(warak(), 6, 3.9, -12.4, 'dugderan', 1, 0);
+      put(bentar(), 0, -4, -12.8, null, 1, 0);
+      put(bentar(), 0, 4, -12.8, null, 1, 0);
+      [[0x7a1f2a, 'peci'], [0x1f4d2b, 'hijab'], [0x1c2b57, 'udeng'], [0x8a5a2b, 'sorban'], [0x2a6a8a, 'hijab'], [0x6b2a18, 'peci'], [0x4a6a2a, 'udeng'], [0x8a2a5a, 'hijab']].forEach((a, k) => {
+        const an = k / 8 * 6.283, dx = Math.sin(an) * 3, dz = Math.cos(an) * 3;
+        put(orang(a[0], a[1]), 8, dx, -7 + dz, 'multi', 0.4, Math.atan2(-dx, -dz));
+      });
+
+      sc.traverse(m => {
+        if (m.isMesh) {
+          m.receiveShadow = true;
+          if (!m.material.isMeshBasicMaterial && m.geometry.type !== 'PlaneGeometry') m.castShadow = true;
+        }
+      });
+      CE.castShadow = false;
+      FL.castShadow = false;
+
+      /* ===== MUSEUM HIDUP: pengunjung, bendera, debu cahaya, gamelan, wayang, lampion ===== */
+      (function () {
+        const N = 450, pos = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 11; pos[i * 3 + 1] = 0.3 + Math.random() * 3.5; pos[i * 3 + 2] = -Math.random() * TOT; }
+        const pg = new THREE.BufferGeometry();
+        pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffe2a0, size: 0.06, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+        dust.frustumCulled = false; sc.add(dust);
+
+        const npcs = [[0x7a1f2a, 'peci'], [0x1f4d2b, 'hijab'], [0x1c2b57, 'udeng'], [0x8a5a2b, 'sorban'], [0x2a6a8a, 'hijab'], [0x6b2a18, 'peci'], [0x8a2a5a, 'hijab']].map((a, k) => {
+          const g = orang(a[0], a[1]);
+          g.scale.setScalar(0.95 + Math.random() * 0.1);
+          g.userData = { c: -(1.6 + k * 1.55) * L, dir: k % 2 ? 1 : -1, sp: 0.5 + Math.random() * 0.4, ph: Math.random() * 6 };
+          g.position.set(k % 2 ? 0.9 : -0.9, 0, g.userData.c);
+          g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+          sc.add(g);
+          return g;
+        });
+
+        const flags = [];
+        function mkFlag(x, z) {
+          const pole = new THREE.Group();
+          mk(C(0.04, 0.05, 3.2, 8), 0xc9a24b, 0, 1.6, 0, pole);
+          mk(Sp(0.07), 0xc9a24b, 0, 3.25, 0, pole);
+          const ft = tex(64, 40, (x2, W, H) => { x2.fillStyle = '#d32f2f'; x2.fillRect(0, 0, W, H / 2); x2.fillStyle = '#f5f5f5'; x2.fillRect(0, H / 2, W, H / 2); });
+          const ge = new THREE.PlaneGeometry(1.2, 0.8, 14, 4);
+          const f = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ map: ft, side: 2, roughness: 0.8 }));
+          f.position.set(0.6, 2.8, 0); pole.add(f);
+          pole.position.set(x, 0, z); sc.add(pole);
+          flags.push([ge, ge.attributes.position.array.slice()]);
+        }
+        mkFlag(-2.3, -2.2); mkFlag(2.3, -2.2); mkFlag(-1.6, -L - 1.4); mkFlag(1.6, -L - 1.4);
+
+        const lampion = [];
+        for (let i = 0; i < 9; i++) {
+          const l = new THREE.Group();
+          mk(C(0.12, 0.1, 0.22, 10), BM({ color: 0xffb347 }), 0, 0, 0, l);
+          mk(Co(0.13, 0.1, 10), 0x4a2f17, 0, 0.16, 0, l);
+          l.userData = { x: (Math.random() - 0.5) * 3.6, z: -10 * L - 7 + (Math.random() - 0.5) * 2.6, ph: Math.random(), sp: 0.05 + Math.random() * 0.04 };
+          sc.add(l); lampion.push(l);
+        }
+        const rip = [0, 1, 2].map(k => {
+          const r2 = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), BM({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, side: 2 }));
+          r2.rotation.x = -HP; r2.position.set(k ? (k - 1) * 1.1 : -0.3, 0.17, -10 * L - 7 + (k - 1) * 0.5); sc.add(r2); return r2;
+        });
+
+        let amb = null;
+        function initAmb() {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+            let l2 = 0;
+            for (let i = 0; i < len; i++) { l2 = (l2 + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l2 * 3.5; }
+            const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+            const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600;
+            const g = ac.createGain(); g.gain.value = 0;
+            src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+            amb = g;
+          } catch (e) {}
+        }
+        document.addEventListener('click', () => { if (!amb) initAmb(); }, { once: true });
+
+        let lt = 0;
+        LIVE = function (t) {
+          const dt = Math.min(0.05, (t - lt) || 0.016); lt = t;
+          const pa = pg.attributes.position.array;
+          for (let i = 0; i < N; i++) {
+            pa[i * 3 + 1] += 0.0018 * (0.5 + (i % 3) * 0.4);
+            pa[i * 3] += Math.sin(t * 0.6 + i) * 0.0009;
+            if (pa[i * 3 + 1] > 3.9) pa[i * 3 + 1] = 0.3;
+          }
+          pg.attributes.position.needsUpdate = true;
+          rl.forEach((q, k) => { q.intensity = 1.1 + Math.sin(t * 5 + k * 2) * 0.07 + Math.sin(t * 13 + k) * 0.04; });
+          npcs.forEach(g => {
+            const u = g.userData;
+            g.position.z += -u.dir * u.sp * dt;
+            if (g.position.z < u.c - 1.4 * L || g.position.z < -TOT + 2) u.dir = -1;
+            if (g.position.z > u.c + 1.4 * L || g.position.z > -2) u.dir = 1;
+            g.rotation.y = u.dir > 0 ? Math.PI : 0;
+            g.position.y = Math.abs(Math.sin(t * 6 + u.ph)) * 0.04;
+            g.rotation.z = Math.sin(t * 6 + u.ph) * 0.04;
+          });
+          flags.forEach(([ge, o]) => {
+            const p2 = ge.attributes.position;
+            for (let i = 0; i < p2.count; i++) { const x = o[i * 3]; p2.setZ(i, Math.sin(x * 5 - t * 5) * 0.11 * (x + 0.6) / 1.2); }
+            p2.needsUpdate = true;
+          });
+          wayangs.forEach(([pm, i, bx]) => { pm.rotation.z = Math.sin(t * 2 + i) * 0.12; pm.position.x = bx + Math.sin(t * 1.3 + i) * 0.12; });
+          const idx = Math.floor(t * 4) % pots.length;
+          pots.forEach((p3, i) => { p3.position.y = 0.72 + (i === idx ? Math.abs(Math.sin((t * 4 % 1) * Math.PI)) * 0.07 : 0); });
+          gongs.forEach(gg => { gg.material.emissive.setHex(0xaa7722); gg.material.emissiveIntensity = 0.2 + 0.15 * Math.sin(t * 2); });
+          if (shipG) { shipG.position.y = Math.sin(t * 1.5) * 0.03; shipG.rotation.z = Math.sin(t * 1.2) * 0.02; }
+          lampion.forEach(l => { const p4 = (t * l.userData.sp + l.userData.ph) % 1; l.position.set(l.userData.x + Math.sin(t + l.userData.ph * 6) * 0.25, 0.5 + p4 * 3.2, l.userData.z); });
+          rip.forEach((r2, k) => { const p5 = ((t * 0.35) + k / 3) % 1; r2.scale.setScalar(0.2 + p5 * 1.6); r2.material.opacity = (1 - p5) * 0.4; });
+          if (amb) {
+            const want = (typeof muted !== 'undefined' && muted) ? 0 : (curRoom() === 2 ? 0.5 * (0.6 + 0.4 * Math.sin(t * 0.6)) : 0);
+            amb.gain.value += (want - amb.gain.value) * 0.03;
+          }
+        };
+      })();
+
+      /* ===== KONTROL INPUT ===== */
+      addEventListener('keydown', e => keys[e.key.toLowerCase()] = 1);
+      addEventListener('keyup', e => keys[e.key.toLowerCase()] = 0);
+      document.querySelectorAll('#pad button').forEach(b => {
+        const p = b.dataset.p;
+        b.addEventListener('pointerdown', e => { e.preventDefault(); pad[p] = 1; });
+        ['pointerup', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => pad[p] = 0));
+      });
+
+      const cv = $('#c');
+      let dn = null;
+      cv.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, m: 0 }; });
+      cv.addEventListener('pointermove', e => {
+        if (!dn) return;
+        const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
+        dn.m += Math.abs(dx) + Math.abs(dy);
+        dn.x = e.clientX; dn.y = e.clientY;
+        yaw -= dx * 0.005;
+        pitch = Math.max(-0.5, Math.min(0.5, pitch - dy * 0.004));
+        tgt = null;
+      });
+      cv.addEventListener('pointerup', e => {
+        if (dn && dn.m < 8) {
+          const rc = new THREE.Raycaster();
+          rc.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, cam);
+          const h = rc.intersectObjects(hits)[0];
+          if (h && h.distance < 10) openItem(h.object.userData.it, h.object.userData.z);
+        }
+        dn = null;
+      });
+
+      function lit() {
+        LIVE(performance.now() / 1000);
+        const r = curRoom();
+        rl.forEach((q, k) => q.position.set(0, 3.4, -cl(r + k - 1, 0, R - 1) * L - 7));
+        dl.position.set(cam.position.x + 3, 14, cam.position.z + 5);
+        dl.target.position.set(cam.position.x, 0, cam.position.z);
+        if (star) star.rotation.z += 0.01;
+        if (mship) {
+          const t = (performance.now() / 5000) % 1 * 3, k = Math.min(2, Math.floor(t)), u = t - k,
+                P = [[-0.8, 0.4], [-0.2, -0.3], [0.55, 0.3], [0.9, -0.3]], a = P[k], b = P[k + 1];
+          mship.position.set(a[0] + (b[0] - a[0]) * u, 0.96, a[1] + (b[1] - a[1]) * u);
+          mship.rotation.y = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]));
+        }
+      }
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (harm) harm.rotation.y += 0.006;
+        if (opening && dp < 1) {
+          dp = Math.min(1, dp + 0.008);
+          const e = dp * dp * (3 - 2 * dp);
+          doors.forEach(([g, s]) => g.rotation.y = s * 1.45 * e);
+        }
+        if (!$('#ov').classList.contains('hide') || !$('#start').classList.contains('hide')) {
+          lit();
+          rd.render(sc, cam);
+          return;
+        }
+        const sp = 0.075,
+              f = (keys.w || keys.arrowup || pad.f ? 1 : 0) - (keys.s || keys.arrowdown || pad.b ? 1 : 0),
+              st = (keys.d ? 1 : 0) - (keys.a ? 1 : 0),
+              tn = (keys.arrowleft || pad.tl ? 1 : 0) - (keys.arrowright || pad.tr ? 1 : 0);
+        if (f || st || tn) tgt = null;
+        yaw += tn * 0.025;
+        cam.position.x += (-Math.sin(yaw) * f + Math.cos(yaw) * st) * sp;
+        cam.position.z += (-Math.cos(yaw) * f - Math.sin(yaw) * st) * sp;
+        if (tgt) {
+          cam.position.lerp(tgt, 0.05);
+          yaw += (0 - yaw) * 0.05;
+        }
+        cam.position.x = cl(cam.position.x, -5, 5);
+        cam.position.z = cl(cam.position.z, gate ? -TOT + 1 : -L + 1.5, -0.8);
+        cols.forEach(c => {
+          const dx = cam.position.x - c[0], dz = cam.position.z - c[1], d = Math.hypot(dx, dz), m = c[2] + 0.45;
+          if (d < m && d > 0) {
+            cam.position.x = c[0] + dx / d * m;
+            cam.position.z = c[1] + dz / d * m;
+          }
+        });
+        cam.rotation.set(pitch, yaw, 0);
+        if (!tgt) cam.position.y = 1.6 + ((f || st) ? Math.sin(performance.now() / 130) * 0.025 : 0);
+        const r = curRoom();
+        if (r !== last) {
+          last = r;
+          $('#room').textContent = Z[r].n;
+          narrate(r);
+        }
+        lit();
+        rd.render(sc, cam);
+      }
+      tick();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try { init3D(); } catch (e) { console.error('init3D error:', e); }
+      resolveAllWikimediaMedia();
+    });
+  </script>
+</body>
+</html>
